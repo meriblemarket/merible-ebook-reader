@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merible Reader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="icon-512.png">
+<!-- Libraries: bundled copies in lib/ (offline, used by the Windows/Android apps), CDN fallback for the plain web page -->
+<script src="lib/jszip.min.js"></script>
+<script>window.JSZip || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"><\/script>')</script>
+<script src="lib/epub.min.js"></script>
+<script>window.ePub || document.write('<script src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js"><\/script>')</script>
+<script src="lib/pdf.min.js"></script>
+<script>window.pdfjsLib ? (window.PDF_WORKER = 'lib/pdf.worker.min.js') : document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"><\/script>')</script>
+<style>
+  /* ===== Brand tokens — swap these for official Merible colors/fonts ===== */
+  :root{
+    --ink:#15171c; --ink-2:#3a3f4b; --muted:#7a7f8c;
+    --paper:#faf7f2; --card:#ffffff; --line:#e8e2d8;
+    --accent:#e4572e; --accent-2:#f2a541; --accent-ink:#fff;
+    --radius:14px; --shadow:0 6px 24px rgba(21,23,28,.08);
+    --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--sans)}
+  button{font:inherit;cursor:pointer}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:10px;font-weight:500;display:inline-flex;gap:8px;align-items:center}
+  .btn:hover{border-color:var(--ink-2)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.primary:hover{filter:brightness(.95)}
+  .btn.ghost{background:transparent;border-color:transparent}
+  .btn:disabled{opacity:.45;cursor:default}
+
+  /* ===== Header ===== */
+  header.top{position:sticky;top:0;z-index:5;background:rgba(250,247,242,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar{max-width:1280px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:inherit;margin-right:auto}
+  .brand .mark{font-family:var(--serif);font-weight:700;font-size:26px;letter-spacing:-.02em}
+  .brand .mark i{font-style:normal;color:var(--accent)}
+  .brand .sub{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .search{flex:1 1 260px;max-width:420px;position:relative}
+  .search input{width:100%;padding:10px 14px 10px 36px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit}
+  .search input:focus{outline:2px solid var(--accent-2);border-color:transparent}
+  .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+
+  main{max-width:1280px;margin:0 auto;padding:24px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+  .seg button{border:0;background:transparent;padding:8px 14px;color:var(--ink-2)}
+  .seg button.on{background:var(--ink);color:#fff}
+  .tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+  .tools .count{color:var(--muted);font-size:14px;margin-left:auto}
+  h2.section{font-family:var(--serif);font-weight:500;font-size:22px;margin:8px 0 14px}
+
+  /* ===== Empty / welcome ===== */
+  .welcome{display:grid;place-items:center;text-align:center;padding:72px 16px}
+  .welcome h1{font-family:var(--serif);font-size:clamp(32px,5vw,52px);margin:0 0 10px;letter-spacing:-.02em}
+  .welcome h1 em{color:var(--accent);font-style:normal}
+  .welcome p{color:var(--ink-2);max-width:520px;margin:0 auto 26px;line-height:1.55}
+  .welcome .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .welcome small{display:block;margin-top:18px;color:var(--muted)}
+
+  /* ===== Grid ===== */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 20px}
+  .row{display:grid;grid-auto-flow:column;grid-auto-columns:150px;gap:20px;overflow-x:auto;padding-bottom:8px;margin-bottom:30px}
+  .book{background:none;border:0;padding:0;text-align:left;color:inherit}
+  .cover{aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:#eee;box-shadow:var(--shadow);position:relative;transition:transform .18s ease, box-shadow .18s ease}
+  .book:hover .cover,.book:focus-visible .cover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(21,23,28,.16)}
+  .cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .cover .ph{position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+  .cover .ph b{font-family:var(--serif);font-size:17px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+  .cover .ph span{font-size:11px;opacity:.85}
+  .cover .loading{position:absolute;inset:0;background:linear-gradient(100deg,#eee 30%,#f7f7f7 50%,#eee 70%);background-size:300% 100%;animation:sh 1.4s infinite}
+  @keyframes sh{to{background-position:-150% 0}}
+  .tag{position:absolute;top:8px;left:8px;font-size:10px;font-weight:600;letter-spacing:.08em;padding:3px 6px;border-radius:5px;background:rgba(21,23,28,.75);color:#fff}
+  .prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.15)}
+  .prog i{display:block;height:100%;background:var(--accent)}
+  .meta{margin-top:10px}
+  .meta .t{font-weight:600;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .meta .a{color:var(--muted);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .scan{display:flex;align-items:center;gap:10px;color:var(--ink-2);font-size:14px;margin-bottom:14px}
+  .spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:r 0.8s linear infinite}
+  @keyframes r{to{transform:rotate(360deg)}}
+
+  /* ===== Reader ===== */
+  #reader{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;background:var(--paper)}
+  #reader.open{display:flex}
+  #reader.sepia{--rbg:#f4ecd8;--rfg:#3b2f1e}
+  #reader.dark{--rbg:#121316;--rfg:#e6e6e6}
+  #reader.light{--rbg:#ffffff;--rfg:#15171c}
+  .rbar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+  .rbar .title{font-family:var(--serif);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+  .rbar .title small{font-family:var(--sans);color:var(--muted);font-size:13px;margin-left:8px}
+  .stage{flex:1;position:relative;overflow:hidden;background:var(--rbg,#fff)}
+  #epubView{position:absolute;inset:0 56px}
+  #pdfView{position:absolute;inset:0;overflow:auto;display:none;background:#e9e6e0}
+  #reader.dark #pdfView{background:#1d1f24}
+  #pdfView canvas{display:block;margin:20px auto;box-shadow:0 4px 20px rgba(0,0,0,.18);background:#fff}
+  .nav{position:absolute;top:0;bottom:0;width:56px;border:0;background:transparent;color:var(--muted);font-size:28px;z-index:2}
+  .nav:hover{background:rgba(0,0,0,.04);color:var(--ink)}
+  .nav.prev{left:0}.nav.next{right:0}
+  .rfoot{display:flex;align-items:center;gap:12px;padding:8px 16px;border-top:1px solid var(--line);background:var(--card);font-size:13px;color:var(--ink-2)}
+  .rfoot input[type=range]{flex:1;accent-color:var(--accent)}
+  .rfoot input[type=number]{width:70px;padding:5px;border:1px solid var(--line);border-radius:8px;font:inherit}
+  .grp{display:flex;gap:4px;align-items:center}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+  @media (max-width:640px){#epubView{inset:0 8px}.nav{width:36px}.rbar .hide-sm{display:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="#" id="home">
+      <span class="mark">merible<i>.</i></span><span class="sub">Reader</span>
+    </a>
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search title, author or file name…" autocomplete="off">
+    </label>
+    <button class="btn primary" id="addFolder">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/></svg>
+      Add folder
+    </button>
+  </div>
+</header>
+
+<main>
+  <div id="scanStatus" class="scan" hidden><div class="spin"></div><span></span></div>
+
+  <section id="welcome" class="welcome">
+    <div>
+      <h1>Your library, <em>everywhere you keep it.</em></h1>
+      <p>Point Merible Reader at any folder. It searches every subfolder for EPUB and PDF files, pulls out the covers, and builds a library you can open with one click.</p>
+      <div class="actions">
+        <button class="btn primary" id="welcomeAdd">Choose a folder</button>
+        <button class="btn" id="reopen" hidden></button>
+      </div>
+      <small>Your files never leave this device. Upgrade your everyday.</small>
+    </div>
+  </section>
+
+  <section id="library" hidden>
+    <div id="continueWrap" hidden>
+      <h2 class="section">Continue reading</h2>
+      <div class="row" id="continueRow"></div>
+    </div>
+    <div class="tools">
+      <div class="seg" id="typeSeg">
+        <button data-t="all" class="on">All</button><button data-t="epub">EPUB</button><button data-t="pdf">PDF</button>
+      </div>
+      <select id="sort">
+        <option value="title">Sort: Title</option>
+        <option value="author">Sort: Author</option>
+        <option value="recent">Sort: Recently opened</option>
+        <option value="added">Sort: Folder order</option>
+      </select>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<input type="file" id="dirInput" webkitdirectory directory multiple hidden>
+
+<!-- ===== Reader overlay ===== -->
+<div id="reader" class="light">
+  <div class="rbar">
+    <button class="btn ghost" id="closeReader" title="Back to library (Esc)">← Library</button>
+    <div class="title" id="rTitle"></div>
+    <select id="toc" class="hide-sm" title="Contents"><option>Contents</option></select>
+    <div class="grp" id="fontGrp">
+      <button class="btn" id="fontDown" title="Smaller text">A−</button>
+      <button class="btn" id="fontUp" title="Larger text">A+</button>
+    </div>
+    <div class="grp" id="zoomGrp" hidden>
+      <button class="btn" id="zoomOut" title="Zoom out">−</button>
+      <button class="btn" id="zoomFit" title="Fit width">Fit</button>
+      <button class="btn" id="zoomIn" title="Zoom in">+</button>
+    </div>
+    <select id="theme" title="Theme">
+      <option value="light">Light</option><option value="sepia">Sepia</option><option value="dark">Dark</option>
+    </select>
+  </div>
+  <div class="stage">
+    <button class="nav prev" id="prev" title="Previous (←)">‹</button>
+    <div id="epubView"></div>
+    <div id="pdfView"></div>
+    <button class="nav next" id="next" title="Next (→)">›</button>
+  </div>
+  <div class="rfoot">
+    <span id="locLabel">—</span>
+    <input type="range" id="seek" min="0" max="100" value="0">
+    <span id="pageJump" hidden>Page <input type="number" id="pageNum" min="1" value="1"> / <span id="pageTotal">1</span></span>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================================================================
+   Merible Reader — single-file EPUB/PDF library + reader
+   ====================================================================== */
+const $ = s => document.querySelector(s);
+pdfjsLib.GlobalWorkerOptions.workerSrc = window.PDF_WORKER || 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const state = { books: [], type: 'all', sort: 'title', q: '' };
+const EXT = /\.(epub|pdf)$/i;
+const SKIP_DIRS = /^(\.|node_modules$|\$RECYCLE\.BIN$|System Volume Information$|Library$|AppData$)/;
+
+/* ---------- small storage helpers (safe if storage is blocked) ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('merible:' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('merible:' + k, JSON.stringify(v)); } catch {} }
+};
+let idbP;
+function idb() {
+  if (!idbP) idbP = new Promise((res, rej) => {
+    try {
+      const r = indexedDB.open('merible-reader', 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore('covers'); r.result.createObjectStore('kv'); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    } catch (e) { rej(e); }
+  });
+  return idbP;
+}
+async function idbGet(os, k) { try { const db = await idb(); return await new Promise(r => { const q = db.transaction(os).objectStore(os).get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(undefined); }); } catch { return undefined; } }
+async function idbSet(os, k, v) { try { const db = await idb(); db.transaction(os, 'readwrite').objectStore(os).put(v, k); } catch {} }
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function prettyName(n) { return n.replace(EXT, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+
+/* ======================================================================
+   0. PLATFORM LAYER
+   - Windows (Electron): window.meribleNative from electron/preload.js
+   - Android (Capacitor): Capacitor Filesystem plugin, scans device storage
+   - Browser: File System Access API / folder input
+   ====================================================================== */
+const Native = (() => {
+  if (window.meribleNative) {
+    const n = window.meribleNative;
+    return {
+      kind: 'desktop',
+      pickFolder: () => n.pickFolder(),
+      defaultRoots: () => n.defaultRoots(),
+      scan: roots => n.scan(roots),
+      read: async p => { const u8 = await n.readFile(p); return u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength); }
+    };
+  }
+  const C = window.Capacitor;
+  if (C && C.isNativePlatform && C.isNativePlatform()) {
+    const FS = C.Plugins.Filesystem;
+    const ROOT = 'EXTERNAL_STORAGE';
+    const SKIP = /^(\.|Android$|DCIM$|Pictures$|Movies$|Music$|Alarms$|Ringtones$|Notifications$|Podcasts$)/;
+    return {
+      kind: 'android',
+      pickFolder: null,
+      defaultRoots: async () => [''],
+      async scan(roots) {
+        try { await FS.requestPermissions(); } catch {}
+        const out = [];
+        async function walk(path, depth) {
+          let res;
+          try { res = await FS.readdir({ path, directory: ROOT }); } catch { return; }
+          for (const f of res.files) {
+            const name = typeof f === 'string' ? f : f.name;
+            const p = path ? path + '/' + name : name;
+            if (f.type === 'directory') { if (depth < 8 && !SKIP.test(name)) await walk(p, depth + 1); }
+            else if (EXT.test(name)) {
+              out.push({ name, path: p, size: f.size || 0, mtime: f.mtime || 0, uri: f.uri });
+              if (out.length % 10 === 0) progress(`Found ${out.length} books…`);
+            }
+          }
+        }
+        for (const r of roots) await walk(r, 0);
+        return out;
+      },
+      async read(p) {
+        const { uri } = await FS.getUri({ path: p, directory: ROOT });
+        const res = await fetch(C.convertFileSrc(uri));
+        if (!res.ok) throw new Error('read failed');
+        return res.arrayBuffer();
+      }
+    };
+  }
+  return null;
+})();
+
+async function scanNative(roots, label) {
+  startScan(label);
+  let list = [];
+  try { list = await Native.scan(roots); }
+  catch (e) { console.error(e); toast(Native.kind === 'android' ? 'Allow “All files access” for Merible Reader in Settings, then try again' : 'Could not read that folder'); }
+  const saved = new Set(store.get('roots', [])); roots.forEach(r => saved.add(r)); store.set('roots', [...saved]);
+  await loadBooks(list.map(f => ({
+    name: f.name, path: f.path,
+    getFile: async () => ({ size: f.size, lastModified: f.mtime, arrayBuffer: () => Native.read(f.path) })
+  })));
+}
+
+async function scanDevice() {
+  const roots = await Native.defaultRoots();
+  scanNative(roots, Native.kind === 'android' ? 'this device' : 'Documents, Downloads and Desktop');
+}
+
+/* ======================================================================
+   1. FOLDER ACCESS + RECURSIVE SEARCH
+   ====================================================================== */
+async function chooseFolder() {
+  if (Native) {
+    if (!Native.pickFolder) return scanDevice();
+    const dir = await Native.pickFolder();
+    if (dir) scanNative([dir], dir.split(/[\\/]/).pop() || dir);
+    return;
+  }
+  if (window.showDirectoryPicker) {
+    try {
+      const dir = await window.showDirectoryPicker({ id: 'merible-library', mode: 'read' });
+      await idbSet('kv', 'lastDir', dir);
+      return scanHandle(dir);
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+      // Picker blocked (e.g. inside an embedded frame) → fall back to classic folder input
+    }
+  }
+  $('#dirInput').click();
+}
+
+async function scanHandle(dir) {
+  startScan(dir.name);
+  const found = [];
+  async function walk(h, path) {
+    for await (const [name, entry] of h.entries()) {
+      if (entry.kind === 'directory') {
+        if (!SKIP_DIRS.test(name)) await walk(entry, path + name + '/');
+      } else if (EXT.test(name)) {
+        found.push({ name, path: path + name, getFile: () => entry.getFile() });
+        if (found.length % 25 === 0) progress(`Found ${found.length} books…`);
+      }
+    }
+  }
+  try { await walk(dir, dir.name + '/'); } catch (e) { toast('Some folders could not be read'); }
+  await loadBooks(found);
+}
+
+$('#dirInput').addEventListener('change', async e => {
+  const files = [...e.target.files].filter(f => EXT.test(f.name));
+  const root = (e.target.files[0]?.webkitRelativePath || '').split('/')[0] || 'folder';
+  startScan(root);
+  await loadBooks(files.map(f => ({ name: f.name, path: f.webkitRelativePath || f.name, getFile: async () => f })));
+  e.target.value = '';
+});
+
+async function reopenLast() {
+  const dir = await idbGet('kv', 'lastDir');
+  if (!dir) return;
+  try {
+    if ((await dir.queryPermission({ mode: 'read' })) !== 'granted' &&
+        (await dir.requestPermission({ mode: 'read' })) !== 'granted') return toast('Permission needed to read that folder');
+    scanHandle(dir);
+  } catch { toast('Could not reopen — please choose the folder again'); }
+}
+
+function startScan(label) { $('#scanStatus').hidden = false; progress(`Searching “${label}” for EPUB and PDF files…`); }
+function progress(msg) { $('#scanStatus span').textContent = msg; }
+
+async function loadBooks(found) {
+  // Merge with existing library, de-duplicating by path
+  const seen = new Set(state.books.map(b => b.path));
+  let order = state.books.length;
+  for (const f of found) {
+    if (seen.has(f.path)) continue;
+    const type = /\.pdf$/i.test(f.name) ? 'pdf' : 'epub';
+    state.books.push({ id: f.path, path: f.path, name: f.name, type, title: prettyName(f.name), author: '', cover: null, metaDone: false, order: order++, getFile: f.getFile });
+  }
+  $('#scanStatus').hidden = true;
+  if (!found.length) { toast('No EPUB or PDF files found in that folder'); if (!state.books.length) return; }
+  else toast(`Added ${found.length} book${found.length === 1 ? '' : 's'}`);
+  $('#welcome').hidden = true; $('#library').hidden = false;
+  render();
+  queueMeta();
+}
+
+/* ======================================================================
+   2. COVERS + METADATA (lazy, cached, limited concurrency)
+   ====================================================================== */
+const metaQueue = []; let metaActive = 0; const META_LIMIT = 3;
+function queueMeta() { for (const b of state.books) if (!b.metaDone && !b.queued) { b.queued = true; metaQueue.push(b); } pumpMeta(); }
+function pumpMeta() {
+  while (metaActive < META_LIMIT && metaQueue.length) {
+    const b = metaQueue.shift(); metaActive++;
+    extractMeta(b).catch(() => {}).finally(() => { b.metaDone = true; metaActive--; updateCard(b); pumpMeta(); });
+  }
+}
+
+async function extractMeta(b) {
+  const file = await b.getFile();
+  b.size = file.size; b.mtime = file.lastModified;
+  const key = `${b.path}|${file.size}|${file.lastModified}`;
+  const cached = await idbGet('covers', key);
+  if (cached) { Object.assign(b, cached); return; }
+  const buf = await file.arrayBuffer();
+  if (b.type === 'epub') await epubMeta(b, buf); else await pdfMeta(b, buf);
+  idbSet('covers', key, { title: b.title, author: b.author, cover: b.cover });
+}
+
+async function epubMeta(b, buf) {
+  const zip = await JSZip.loadAsync(buf);
+  const container = await zip.file('META-INF/container.xml')?.async('string');
+  if (!container) return;
+  const opfPath = new DOMParser().parseFromString(container, 'application/xml').querySelector('rootfile')?.getAttribute('full-path');
+  if (!opfPath) return;
+  const opf = new DOMParser().parseFromString(await zip.file(opfPath).async('string'), 'application/xml');
+  const base = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : '';
+  const byTag = t => opf.getElementsByTagNameNS('*', t)[0]?.textContent?.trim();
+  b.title = byTag('title') || b.title;
+  b.author = byTag('creator') || '';
+
+  const items = [...opf.getElementsByTagNameNS('*', 'item')];
+  const metaCover = [...opf.getElementsByTagNameNS('*', 'meta')].find(m => m.getAttribute('name') === 'cover')?.getAttribute('content');
+  let item = items.find(i => (i.getAttribute('properties') || '').includes('cover-image'))
+          || (metaCover && items.find(i => i.getAttribute('id') === metaCover))
+          || items.find(i => /image/.test(i.getAttribute('media-type') || '') && /cover/i.test((i.getAttribute('id') || '') + (i.getAttribute('href') || '')));
+  if (!item) item = items.find(i => /image/.test(i.getAttribute('media-type') || ''));
+  if (!item) return;
+  const href = decodeURIComponent(item.getAttribute('href'));
+  const full = normPath(base + href);
+  const f = zip.file(full) || zip.file(href);
+  if (!f) return;
+  const blob = await f.async('blob');
+  b.cover = await shrink(new Blob([blob], { type: item.getAttribute('media-type') || 'image/jpeg' }));
+}
+function normPath(p) { const out = []; for (const s of p.split('/')) { if (s === '..') out.pop(); else if (s && s !== '.') out.push(s); } return out.join('/'); }
+
+async function pdfMeta(b, buf) {
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  try {
+    const { info } = await pdf.getMetadata();
+    if (info?.Title && info.Title.trim().length > 1 && !/^untitled|\.(doc|pdf)/i.test(info.Title)) b.title = info.Title.trim();
+    if (info?.Author) b.author = info.Author.trim();
+  } catch {}
+  const page = await pdf.getPage(1);
+  const vp0 = page.getViewport({ scale: 1 });
+  const vp = page.getViewport({ scale: 360 / vp0.width });
+  const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+  await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+  b.cover = c.toDataURL('image/jpeg', 0.8);
+  pdf.destroy();
+}
+
+function shrink(blob) {
+  return new Promise(res => {
+    const url = URL.createObjectURL(blob), img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 360 / img.width);
+      const c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); res(null); };
+    img.src = url;
+  });
+}
+
+/* ======================================================================
+   3. LIBRARY RENDERING
+   ====================================================================== */
+const PALETTES = [['#15171c', '#e4572e'], ['#1f3a5f', '#f2a541'], ['#3d2c4f', '#e98a8a'], ['#20453a', '#c9d66b'], ['#5b2a1e', '#f2c14e'], ['#2b2d42', '#8d99ae']];
+function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
+
+function coverHTML(b) {
+  const p = store.get('pos:' + b.id, null);
+  const pct = p?.pct ? `<div class="prog"><i style="width:${Math.round(p.pct * 100)}%"></i></div>` : '';
+  let inner;
+  if (b.cover) inner = `<img src="${b.cover}" alt="" loading="lazy">`;
+  else if (!b.metaDone) inner = `<div class="loading"></div>`;
+  else {
+    const [bg, ac] = PALETTES[hash(b.title) % PALETTES.length];
+    inner = `<div class="ph" style="background:linear-gradient(160deg,${bg} 60%,${ac})"><b>${esc(b.title)}</b><span>${esc(b.author || b.type.toUpperCase())}</span></div>`;
+  }
+  return `<div class="cover">${inner}<span class="tag">${b.type.toUpperCase()}</span>${pct}</div>`;
+}
+function cardHTML(b) {
+  return `<button class="book" data-id="${esc(b.id)}" title="${esc(b.path)}">${coverHTML(b)}
+    <div class="meta"><div class="t">${esc(b.title)}</div><div class="a">${esc(b.author || '—')}</div></div></button>`;
+}
+
+function filtered() {
+  const q = state.q.toLowerCase();
+  let list = state.books.filter(b => (state.type === 'all' || b.type === state.type) &&
+    (!q || (b.title + ' ' + b.author + ' ' + b.path).toLowerCase().includes(q)));
+  const recent = store.get('recent', {});
+  const cmp = {
+    title: (a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true }),
+    author: (a, b) => (a.author || '~').localeCompare(b.author || '~') || a.title.localeCompare(b.title),
+    recent: (a, b) => (recent[b.id] || 0) - (recent[a.id] || 0) || a.title.localeCompare(b.title),
+    added: (a, b) => a.order - b.order
+  }[state.sort];
+  return list.sort(cmp);
+}
+
+function render() {
+  const list = filtered();
+  $('#grid').innerHTML = list.map(cardHTML).join('') || `<p style="color:var(--muted)">No books match “${esc(state.q)}”.</p>`;
+  $('#count').textContent = `${list.length} of ${state.books.length} book${state.books.length === 1 ? '' : 's'}`;
+  const recent = store.get('recent', {});
+  const cont = state.books.filter(b => recent[b.id]).sort((a, b) => recent[b.id] - recent[a.id]).slice(0, 10);
+  $('#continueWrap').hidden = !cont.length || !!state.q;
+  $('#continueRow').innerHTML = cont.map(cardHTML).join('');
+}
+function updateCard(b) {
+  document.querySelectorAll(`.book[data-id="${CSS.escape(b.id)}"]`).forEach(el => {
+    el.querySelector('.cover').outerHTML = coverHTML(b);
+    el.querySelector('.t').textContent = b.title;
+    el.querySelector('.a').textContent = b.author || '—';
+  });
+}
+
+document.addEventListener('click', e => {
+  const card = e.target.closest('.book');
+  if (card) openBook(state.books.find(b => b.id === card.dataset.id));
+});
+$('#q').addEventListener('input', e => { state.q = e.target.value; render(); });
+$('#sort').addEventListener('change', e => { state.sort = e.target.value; store.set('sort', state.sort); render(); });
+$('#typeSeg').addEventListener('click', e => {
+  const t = e.target.dataset.t; if (!t) return;
+  state.type = t; document.querySelectorAll('#typeSeg button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); render();
+});
+$('#addFolder').onclick = chooseFolder;
+$('#welcomeAdd').onclick = chooseFolder;
+$('#reopen').onclick = reopenLast;
+$('#home').onclick = e => { e.preventDefault(); closeReader(); };
+
+/* ======================================================================
+   4. READER
+   ====================================================================== */
+const R = { book: null, epub: null, rendition: null, pdf: null, page: 1, scale: null, fontPct: store.get('font', 100), rendering: false };
+
+async function openBook(b) {
+  if (!b) return;
+  R.book = b;
+  const recent = store.get('recent', {}); recent[b.id] = Date.now(); store.set('recent', recent);
+  $('#reader').classList.add('open');
+  $('#rTitle').innerHTML = `${esc(b.title)}<small>${esc(b.author)}</small>`;
+  const isPdf = b.type === 'pdf';
+  $('#epubView').style.display = isPdf ? 'none' : 'block';
+  $('#pdfView').style.display = isPdf ? 'block' : 'none';
+  $('#fontGrp').hidden = isPdf; $('#zoomGrp').hidden = !isPdf; $('#pageJump').hidden = !isPdf;
+  $('#locLabel').textContent = 'Opening…';
+  try {
+    const buf = await (await b.getFile()).arrayBuffer();
+    isPdf ? await openPdf(buf) : await openEpub(buf);
+  } catch (err) {
+    console.error(err); toast('Sorry — this file could not be opened'); closeReader();
+  }
+}
+
+function closeReader() {
+  $('#reader').classList.remove('open');
+  if (R.rendition) { R.rendition.destroy(); R.rendition = null; }
+  if (R.epub) { R.epub.destroy(); R.epub = null; }
+  if (R.pdf) { R.pdf.destroy(); R.pdf = null; }
+  $('#epubView').innerHTML = ''; $('#pdfView').innerHTML = '';
+  if (!$('#library').hidden) render();
+}
+
+function savePos(data) { store.set('pos:' + R.book.id, data); }
+
+/* ---------- EPUB ---------- */
+async function openEpub(buf) {
+  R.epub = ePub(buf);
+  R.rendition = R.epub.renderTo('epubView', { width: '100%', height: '100%', flow: 'paginated', spread: 'auto', allowScriptedContent: false });
+  applyEpubTheme();
+  const saved = store.get('pos:' + R.book.id, null);
+  await R.rendition.display(saved?.cfi || undefined);
+
+  R.epub.loaded.navigation.then(nav => {
+    const opts = ['<option value="">Contents</option>'];
+    const add = (items, d) => items.forEach(i => { opts.push(`<option value="${esc(i.href)}">${'  '.repeat(d)}${esc(i.label.trim())}</option>`); if (i.subitems?.length) add(i.subitems, d + 1); });
+    add(nav.toc, 0); $('#toc').innerHTML = opts.join(''); $('#toc').hidden = nav.toc.length === 0;
+  });
+  R.epub.ready.then(() => R.epub.locations.generate(1200)).then(() => updateEpubLoc(R.rendition.currentLocation()));
+
+  R.rendition.on('relocated', updateEpubLoc);
+  R.rendition.on('keyup', keyNav);
+  R.rendition.on('touchstart', swipeStart);
+  R.rendition.on('touchend', swipeEnd);
+}
+function updateEpubLoc(loc) {
+  if (!loc?.start) return;
+  const cfi = loc.start.cfi;
+  let pct = 0;
+  if (R.epub.locations.length()) pct = R.epub.locations.percentageFromCfi(cfi) || 0;
+  $('#seek').value = Math.round(pct * 1000) / 10;
+  $('#seek').disabled = !R.epub.locations.length();
+  $('#locLabel').textContent = R.epub.locations.length() ? `${Math.round(pct * 100)}%` : 'Reading';
+  savePos({ cfi, pct });
+}
+function applyEpubTheme() {
+  if (!R.rendition) return;
+  const t = $('#theme').value;
+  const c = { light: ['#ffffff', '#15171c'], sepia: ['#f4ecd8', '#3b2f1e'], dark: ['#121316', '#e6e6e6'] }[t];
+  R.rendition.themes.default({ body: { background: c[0] + ' !important', color: c[1] + ' !important', 'line-height': '1.6' }, 'a': { color: '#e4572e !important' }, 'p,div,span,li,h1,h2,h3,h4': { color: c[1] + ' !important' } });
+  R.rendition.themes.fontSize(R.fontPct + '%');
+}
+
+/* ---------- PDF ---------- */
+async function openPdf(buf) {
+  R.pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  const saved = store.get('pos:' + R.book.id, null);
+  R.page = Math.min(saved?.page || 1, R.pdf.numPages);
+  R.scale = null; // fit width
+  $('#pageTotal').textContent = R.pdf.numPages; $('#pageNum').max = R.pdf.numPages;
+  $('#seek').disabled = false;
+  const outline = await R.pdf.getOutline().catch(() => null);
+  if (outline?.length) {
+    const opts = ['<option value="">Contents</option>'];
+    const add = (items, d) => items.forEach((i, n) => { opts.push(`<option value='${esc(JSON.stringify(i.dest))}'>${'  '.repeat(d)}${esc(i.title)}</option>`); if (i.items?.length) add(i.items, d + 1); });
+    add(outline, 0); $('#toc').innerHTML = opts.join(''); $('#toc').hidden = false;
+  } else $('#toc').hidden = true;
+  await renderPdfPage();
+}
+async function renderPdfPage() {
+  if (!R.pdf || R.rendering) return; R.rendering = true;
+  try {
+    const page = await R.pdf.getPage(R.page);
+    const view = $('#pdfView');
+    const base = page.getViewport({ scale: 1 });
+    const fit = Math.min((view.clientWidth - 40) / base.width, 2.5);
+    const scale = R.scale || fit;
+    const dpr = window.devicePixelRatio || 1;
+    const vp = page.getViewport({ scale: scale * dpr });
+    const c = document.createElement('canvas');
+    c.width = vp.width; c.height = vp.height;
+    c.style.width = vp.width / dpr + 'px'; c.style.height = vp.height / dpr + 'px';
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    view.innerHTML = ''; view.appendChild(c); view.scrollTop = 0;
+    if ($('#reader').classList.contains('dark')) c.style.filter = 'invert(.9) hue-rotate(180deg)';
+    $('#pageNum').value = R.page;
+    const pct = R.pdf.numPages > 1 ? (R.page - 1) / (R.pdf.numPages - 1) : 1;
+    $('#seek').value = Math.round(pct * 1000) / 10;
+    $('#locLabel').textContent = `${Math.round(pct * 100)}%`;
+    savePos({ page: R.page, pct });
+  } finally { R.rendering = false; }
+}
+function pdfGo(n) { if (!R.pdf) return; R.page = Math.max(1, Math.min(R.pdf.numPages, n)); renderPdfPage(); }
+
+/* ---------- shared controls ---------- */
+function next() { if (R.rendition) R.rendition.next(); else pdfGo(R.page + 1); }
+function prev() { if (R.rendition) R.rendition.prev(); else pdfGo(R.page - 1); }
+function keyNav(e) {
+  if (!$('#reader').classList.contains('open') || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault?.(); next(); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault?.(); prev(); }
+  if (e.key === 'Escape') closeReader();
+}
+document.addEventListener('keydown', keyNav);
+// Swipe left/right to turn pages (phones/tablets)
+let sx = null, sy = null;
+function swipeStart(e) { const t = e.changedTouches?.[0]; if (t) { sx = t.screenX; sy = t.screenY; } }
+function swipeEnd(e) {
+  const t = e.changedTouches?.[0]; if (!t || sx === null) return;
+  if (R.pdf && R.scale) { sx = null; return; } // zoomed PDF: let the finger pan instead
+  const dx = t.screenX - sx, dy = t.screenY - sy; sx = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) dx < 0 ? next() : prev();
+}
+$('#pdfView').addEventListener('touchstart', swipeStart, { passive: true });
+$('#pdfView').addEventListener('touchend', swipeEnd, { passive: true });
+$('#next').onclick = next; $('#prev').onclick = prev;
+$('#closeReader').onclick = closeReader;
+$('#seek').addEventListener('change', e => {
+  const p = e.target.value / 100;
+  if (R.rendition && R.epub.locations.length()) R.rendition.display(R.epub.locations.cfiFromPercentage(p));
+  else if (R.pdf) pdfGo(Math.round(p * (R.pdf.numPages - 1)) + 1);
+});
+$('#pageNum').addEventListener('change', e => pdfGo(+e.target.value));
+$('#toc').addEventListener('change', async e => {
+  const v = e.target.value; if (!v) return;
+  if (R.rendition) R.rendition.display(v);
+  else if (R.pdf) {
+    try {
+      let dest = JSON.parse(v); if (typeof dest === 'string') dest = await R.pdf.getDestination(dest);
+      if (dest) pdfGo((await R.pdf.getPageIndex(dest[0])) + 1);
+    } catch {}
+  }
+  e.target.selectedIndex = 0;
+});
+$('#fontUp').onclick = () => { R.fontPct = Math.min(200, R.fontPct + 10); store.set('font', R.fontPct); applyEpubTheme(); };
+$('#fontDown').onclick = () => { R.fontPct = Math.max(70, R.fontPct - 10); store.set('font', R.fontPct); applyEpubTheme(); };
+$('#zoomIn').onclick = () => { R.scale = (R.scale || currentFit()) * 1.2; renderPdfPage(); };
+$('#zoomOut').onclick = () => { R.scale = Math.max(0.3, (R.scale || currentFit()) / 1.2); renderPdfPage(); };
+$('#zoomFit').onclick = () => { R.scale = null; renderPdfPage(); };
+function currentFit() { const c = $('#pdfView canvas'); return c ? parseFloat(c.style.width) / 600 : 1; }
+$('#theme').addEventListener('change', e => {
+  const t = e.target.value; store.set('theme', t);
+  $('#reader').className = 'open ' + t; applyEpubTheme(); if (R.pdf) renderPdfPage();
+});
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (R.pdf && !R.scale) renderPdfPage(); }, 200); });
+
+/* ---------- init ---------- */
+(async function init() {
+  state.sort = store.get('sort', 'title'); $('#sort').value = state.sort;
+  const t = store.get('theme', 'light'); $('#theme').value = t; $('#reader').className = t;
+  if (Native) {
+    // App mode: offer a one-tap device search, and re-scan saved folders on launch
+    const r = $('#reopen'); r.hidden = false;
+    r.textContent = Native.kind === 'android' ? 'Search this phone' : 'Search Documents, Downloads & Desktop';
+    r.onclick = scanDevice;
+    if (Native.kind === 'android') { $('#welcomeAdd').textContent = 'Search this phone'; $('#addFolder').lastChild.textContent = ' Rescan'; r.hidden = true; }
+    const roots = store.get('roots', []);
+    if (roots.length) scanNative(roots, 'your library');
+    return;
+  }
+  const last = await idbGet('kv', 'lastDir');
+  if (last?.name) { const r = $('#reopen'); r.hidden = false; r.textContent = `Reopen “${last.name}”`; }
+})();
+</script>
+</body>
+</html>

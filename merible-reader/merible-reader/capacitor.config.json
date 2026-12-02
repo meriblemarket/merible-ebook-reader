@@ -1,0 +1,8 @@
+{
+  "appId": "com.merible.reader",
+  "appName": "Merible Reader",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#faf7f2"
+  }
+}
