@@ -10,7 +10,7 @@
   "scripts": {
     "postinstall": "node scripts/copy-libs.js",
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis portable",
+    "dist:win": "electron-builder --win nsis portable --publish never",
     "android:init": "npx cap add android && node scripts/patch-android.js && npx cap sync android",
     "android:sync": "npx cap sync android",
     "android:open": "npx cap open android"
