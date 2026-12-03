@@ -708,7 +708,7 @@ $('#settingsBody').addEventListener('input', e => {
    5. READER
    ====================================================================== */
 const R = { book: null, epub: null, rendition: null, pdf: null, page: 1, scale: null, fit: 1, pdfDouble: false,
-            rendering: false, turning: false, themeNames: new Set(), io: null, onScroll: null, lastWheel: 0 };
+            rendering: false, turning: false, themeSeq: 0, io: null, onScroll: null, lastWheel: 0 };
 
 async function openBook(b) {
   if (!b) return;
@@ -760,7 +760,7 @@ async function restartEpub(cfi) {
   if (!R.epub) return;
   if (!cfi && R.rendition) cfi = R.rendition.currentLocation()?.start?.cfi;
   if (R.rendition) { R.rendition.destroy(); R.rendition = null; }
-  $('#epubView').innerHTML = ''; R.themeNames = new Set();
+  $('#epubView').innerHTML = '';
   const opts = { width: '100%', height: '100%', allowScriptedContent: false };
   if (S.layout === 'scroll') Object.assign(opts, { flow: 'scrolled', manager: 'continuous' });
   else Object.assign(opts, { flow: 'paginated', spread: S.layout === 'single' ? 'none' : 'auto', minSpreadWidth: S.layout === 'double' ? 0 : 900 });
@@ -785,25 +785,23 @@ function updateEpubLoc(loc) {
   savePos({ cfi, pct });
 }
 
-// Colors, font and spacing inside the book. Each combination is registered once as its own epub.js theme.
+// Colors, font and spacing inside the book. Each change injects a fresh stylesheet and removes the old ones,
+// so switching back to an earlier choice always wins.
 function applyEpubText() {
   if (!R.rendition) return;
   const t = THEMES[S.theme];
   const ff = { publisher: null, serif: 'Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif', sans: '"Segoe UI", Inter, Roboto, Arial, sans-serif' }[S.font];
   const lh = { tight: '1.3', normal: '1.6', loose: '1.95' }[S.lineHeight];
-  const name = `m-${S.theme}-${S.font}-${S.lineHeight}`;
-  if (!R.themeNames.has(name)) {
-    const text = { color: t.rfg + ' !important' };
-    if (ff) text['font-family'] = ff + ' !important';
-    const para = { 'line-height': lh + ' !important' };
-    R.rendition.themes.register(name, {
-      'html, body': { background: t.rbg + ' !important', color: t.rfg + ' !important', 'line-height': lh },
-      'p, div, span, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, em, strong, i, b': text,
-      'p, li, blockquote': para,
-      'a, a *': { color: t.link + ' !important' }
-    });
-    R.themeNames.add(name);
-  }
+  const name = 'merible' + (++R.themeSeq);
+  const text = { color: t.rfg + ' !important' };
+  if (ff) text['font-family'] = ff + ' !important';
+  R.rendition.themes.register(name, {
+    'html, body': { background: t.rbg + ' !important', color: t.rfg + ' !important', 'line-height': lh },
+    'p, div, span, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, em, strong, i, b': text,
+    'p, li, blockquote': { 'line-height': lh + ' !important' },
+    'a, a *': { color: t.link + ' !important' }
+  });
+  for (const c of R.rendition.getContents()) c.document?.querySelectorAll('style[id^="epubjs-inserted-css-merible"]').forEach(el => el.remove());
   R.rendition.themes.select(name);
   R.rendition.themes.fontSize(S.fontSize + '%');
 }

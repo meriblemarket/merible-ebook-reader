@@ -143,6 +143,10 @@ for (const theme of ['light', 'sepia', 'mint', 'dark', 'night', 'contrast']) {
 await set('font', 'serif'); await set('lineHeight', 'loose'); await set('fontSize', 130); await wait(400);
 const pf = await page.evaluate(() => { const p = document.querySelector('#epubView iframe').contentDocument.querySelector('p'); const cs = getComputedStyle(p); return { ff: cs.fontFamily, fs: parseFloat(cs.fontSize) }; });
 ok(/Georgia|serif/i.test(pf.ff) && pf.fs > 16, `font, size and spacing applied (${pf.ff.split(',')[0]}, ${pf.fs}px)`);
+await set('font', 'publisher'); await wait(300);
+ok(!/Georgia/.test(await page.evaluate(() => getComputedStyle(document.querySelector('#epubView iframe').contentDocument.querySelector('p')).fontFamily)), 'switching back to the book font removes the serif override');
+await set('theme', 'sepia'); await set('theme', 'dark'); await set('theme', 'sepia'); await wait(300);
+ok((await page.evaluate(() => getComputedStyle(document.querySelector('#epubView iframe').contentDocument.body).backgroundColor)) === 'rgb(244, 236, 216)', 'switching back to an earlier color scheme works');
 await page.click('#closeReader'); await wait(300);
 
 // ---------- PDF ----------
