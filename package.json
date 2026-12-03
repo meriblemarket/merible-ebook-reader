@@ -18,25 +18,36 @@
   "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/core": "^6.2.0",
-    "@capacitor/filesystem": "^6.0.2",
-    "epubjs": "0.3.93",
-    "jszip": "3.10.1",
-    "pdfjs-dist": "3.11.174"
+    "@capacitor/filesystem": "^6.0.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.2.0",
     "electron": "^33.2.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "epubjs": "0.3.93",
+    "jszip": "3.10.1",
+    "pdfjs-dist": "3.11.174"
   },
   "build": {
     "appId": "com.merible.reader",
     "productName": "Merible Reader",
-    "copyright": "© Merible",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["electron/**", "www/**", "build/icon.png", "package.json"],
+    "copyright": "\u00a9 Merible",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**",
+      "www/**",
+      "build/icon.png",
+      "package.json"
+    ],
     "win": {
       "icon": "build/icon.ico",
-      "target": ["nsis", "portable"]
+      "target": [
+        "nsis",
+        "portable"
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -47,6 +58,7 @@
     },
     "portable": {
       "artifactName": "Merible-Reader-Portable-${version}.exe"
-    }
+    },
+    "npmRebuild": false
   }
 }
