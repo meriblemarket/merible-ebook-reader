@@ -943,7 +943,7 @@ function setSetting(k, v) {
 
 function applySetting(k) {
   if (k === 'theme' || k === 'accent') { applyTheme(); applyEpubText(); }
-  else if (k === 'layout' || k === 'margin') { applyReaderClasses(); if (R.rendition) restartEpub(); else if (R.pdf) renderPdf(); }
+  else if (k === 'layout' || k === 'margin') { applyReaderClasses(); if (R.rendition) restartEpub().catch(e => console.warn(e)); else if (R.pdf) renderPdf(); }
   else if (k === 'font' || k === 'fontSize' || k === 'lineHeight' || k === 'align' || k === 'spacing') applyEpubText();
   else if (k === 'ttsRate') syncRateSelect();
   else if (k === 'controls' || k === 'rtl') applyReaderClasses();
@@ -981,7 +981,7 @@ $('#scrim').onclick = closeSettings;
 $('#resetSettings').onclick = () => {
   const prev = S; S = { ...DEFAULTS }; store.set('settings', S); renderSettings();
   applyTheme(); applyReaderClasses(); applyEpubText();
-  if (prev.layout !== S.layout || prev.margin !== S.margin) { if (R.rendition) restartEpub(); else if (R.pdf) renderPdf(); }
+  if (prev.layout !== S.layout || prev.margin !== S.margin) { if (R.rendition) restartEpub().catch(e => console.warn(e)); else if (R.pdf) renderPdf(); }
   toast('Settings reset');
 };
 $('#settingsBody').addEventListener('click', e => {
