@@ -1043,8 +1043,7 @@ function closeReader() {
   ttsStop(); hidePop(); closePanel();
   $('#reader').classList.remove('open');
   cleanupPdfScroll();
-  // epub.js throws if a view is destroyed before it finished starting (e.g. closing right after a layout change)
-  if (R.rendition) { try { R.rendition.destroy(); } catch (e) { console.warn(e); } R.rendition = null; }
+  if (R.rendition) { destroyRendition(R.rendition); R.rendition = null; }
   if (R.epub) { try { R.epub.destroy(); } catch (e) { console.warn(e); } R.epub = null; }
   if (R.pdf) { try { R.pdf.destroy(); } catch (e) { console.warn(e); } R.pdf = null; }
   R.book = null; R.kind = null; R.searchSeq++;
@@ -1082,11 +1081,19 @@ async function openEpub(buf) {
   R.epub.ready.then(() => R.epub.locations.generate(1200)).then(() => { if (R.rendition) updateEpubLoc(R.rendition.currentLocation()); });
 }
 
+// epub.js throws if a view is destroyed before it finished starting (e.g. closing right after a layout change),
+// and then still runs its queued "display" against the closed book. Clear the queue and detach the book either way.
+function destroyRendition(rend) {
+  try { rend.q?.clear?.(); } catch {}
+  try { rend.destroy(); } catch (e) { console.warn(e); }
+  rend.book = undefined;
+}
+
 // (Re)creates the EPUB view with the current layout settings, keeping the reader's place
 async function restartEpub(cfi) {
   if (!R.epub) return;
   if (!cfi && R.rendition) cfi = R.rendition.currentLocation()?.start?.cfi;
-  if (R.rendition) { try { R.rendition.destroy(); } catch (e) { console.warn(e); } R.rendition = null; }
+  if (R.rendition) { destroyRendition(R.rendition); R.rendition = null; }
   $('#epubView').innerHTML = '';
   const opts = { width: '100%', height: '100%', allowScriptedContent: false };
   if (S.layout === 'scroll') Object.assign(opts, { flow: 'scrolled', manager: 'continuous' });
