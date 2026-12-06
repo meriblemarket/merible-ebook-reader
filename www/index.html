@@ -1043,9 +1043,10 @@ function closeReader() {
   ttsStop(); hidePop(); closePanel();
   $('#reader').classList.remove('open');
   cleanupPdfScroll();
-  if (R.rendition) { R.rendition.destroy(); R.rendition = null; }
-  if (R.epub) { R.epub.destroy(); R.epub = null; }
-  if (R.pdf) { R.pdf.destroy(); R.pdf = null; }
+  // epub.js throws if a view is destroyed before it finished starting (e.g. closing right after a layout change)
+  if (R.rendition) { try { R.rendition.destroy(); } catch (e) { console.warn(e); } R.rendition = null; }
+  if (R.epub) { try { R.epub.destroy(); } catch (e) { console.warn(e); } R.epub = null; }
+  if (R.pdf) { try { R.pdf.destroy(); } catch (e) { console.warn(e); } R.pdf = null; }
   R.book = null; R.kind = null; R.searchSeq++;
   $('#epubView').innerHTML = ''; $('#pdfView').innerHTML = '';
   if (!$('#library').hidden) render();
@@ -1085,7 +1086,7 @@ async function openEpub(buf) {
 async function restartEpub(cfi) {
   if (!R.epub) return;
   if (!cfi && R.rendition) cfi = R.rendition.currentLocation()?.start?.cfi;
-  if (R.rendition) { R.rendition.destroy(); R.rendition = null; }
+  if (R.rendition) { try { R.rendition.destroy(); } catch (e) { console.warn(e); } R.rendition = null; }
   $('#epubView').innerHTML = '';
   const opts = { width: '100%', height: '100%', allowScriptedContent: false };
   if (S.layout === 'scroll') Object.assign(opts, { flow: 'scrolled', manager: 'continuous' });
