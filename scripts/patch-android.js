@@ -15,6 +15,8 @@ const perms = [
   '<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />'
 ];
 for (const p of perms) if (!m.includes(p)) m = m.replace('</manifest>', `    ${p}\n</manifest>`);
+// Read aloud: Android 11+ apps must declare that they talk to the text-to-speech engine
+if (!m.includes('TTS_SERVICE')) m = m.replace('</manifest>', '    <queries>\n        <intent>\n            <action android:name="android.intent.action.TTS_SERVICE" />\n        </intent>\n    </queries>\n</manifest>');
 if (!m.includes('requestLegacyExternalStorage')) m = m.replace('<application', '<application\n        android:requestLegacyExternalStorage="true"');
 fs.writeFileSync(manifestPath, m);
 console.log('[patch-android] manifest updated');

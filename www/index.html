@@ -24,6 +24,7 @@
     --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none !important}
   html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--sans)}
   button{font:inherit;cursor:pointer}
   .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:10px;font-weight:500;display:inline-flex;gap:8px;align-items:center}
@@ -69,7 +70,7 @@
   .cover{aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:#eee;box-shadow:var(--shadow);position:relative;transition:transform .18s ease, box-shadow .18s ease}
   .book:hover .cover,.book:focus-visible .cover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(21,23,28,.16)}
   .cover img{width:100%;height:100%;object-fit:cover;display:block}
-  .cover .ph{position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+  .cover .ph{position:absolute;inset:0;padding:34px 14px 14px;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
   .cover .ph b{font-family:var(--serif);font-size:17px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
   .cover .ph span{font-size:11px;opacity:.85}
   .cover .loading{position:absolute;inset:0;background:linear-gradient(100deg,#eee 30%,#f7f7f7 50%,#eee 70%);background-size:300% 100%;animation:sh 1.4s infinite}
@@ -140,8 +141,101 @@
   .s-toggle input{width:40px;height:22px;accent-color:var(--accent)}
   .s-range{width:100%;accent-color:var(--accent)}
   .gear{padding:9px 11px}
-  @media (prefers-reduced-motion:reduce){#settings{transition:none}}
-  @media (max-width:640px){#epubView{inset:0 12px}.nav{width:36px}.rbar .hide-sm{display:none}}
+  .s-select{width:100%}
+  .ibtn{padding:8px 10px;min-width:38px;justify-content:center}
+  .ibtn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .ibtn svg{display:block}
+
+  /* ===== Library extras: status line, stats ===== */
+  .meta .st{font-size:12px;color:var(--muted);margin-top:3px}
+  .meta .st.done{color:var(--accent);font-weight:600}
+  .meta .st.new{color:var(--ink-2)}
+  dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:0;width:min(720px,94vw);max-height:90vh;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+  dialog::backdrop{background:rgba(0,0,0,.35)}
+  .dbody{padding:6px 22px 22px;overflow:auto;max-height:calc(90vh - 64px)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0 22px}
+  .tile{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--paper)}
+  .tile .k{font-size:12px;color:var(--muted)}
+  .tile .v{font-family:var(--serif);font-size:28px;margin-top:4px;color:var(--ink)}
+  .chart{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line);padding-top:8px;position:relative}
+  .chart .col{flex:1;height:100%;display:flex;align-items:flex-end;position:relative}
+  .chart .col i{display:block;width:100%;background:var(--accent);border-radius:4px 4px 0 0;min-height:0}
+  .chart .col:hover i{filter:brightness(1.12)}
+  .chart .col .tip{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-size:12px;padding:5px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;opacity:0;z-index:2}
+  .chart .col:hover .tip,.chart .col:focus .tip{opacity:1}
+  .chart-x{display:flex;gap:2px;font-size:11px;color:var(--muted);margin-top:6px}
+  .chart-x span{flex:1;text-align:center}
+  .toplist{list-style:none;padding:0;margin:0}
+  .toplist li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .toplist li span:last-child{color:var(--muted);white-space:nowrap}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  /* ===== PDF/comic pages with text + highlight layers ===== */
+  .pg{position:relative;display:block;flex:none}
+  #pdfView .pg canvas{box-shadow:0 4px 20px rgba(0,0,0,.18)}
+  #pdfView.comic canvas{filter:none}
+  .textLayer{position:absolute;inset:0;overflow:hidden;line-height:1;opacity:1;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;z-index:2}
+  .textLayer span,.textLayer br{color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%}
+  .textLayer ::selection{background:color-mix(in srgb,var(--accent) 35%,transparent)}
+  .textLayer .hit{background:rgba(255,200,0,.45);border-radius:2px}
+  .textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:-1;cursor:default;user-select:none}
+  .hlLayer{position:absolute;inset:0;z-index:1;pointer-events:none}
+  .hlLayer i{position:absolute;border-radius:2px;mix-blend-mode:multiply;pointer-events:auto;cursor:pointer}
+  .hl-yellow{background:rgba(255,213,0,.42)} .hl-green{background:rgba(80,200,120,.38)} .hl-blue{background:rgba(80,160,255,.36)} .hl-pink{background:rgba(255,105,180,.36)}
+
+  /* ===== Side panel (contents / search / bookmarks / highlights) ===== */
+  #panel{position:fixed;top:0;left:0;bottom:0;width:min(400px,100vw);z-index:40;background:var(--card);color:var(--ink);border-right:1px solid var(--line);box-shadow:10px 0 40px rgba(0,0,0,.15);transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column}
+  #panel.open{transform:none}
+  .tabs{display:flex;gap:4px;padding:0 14px;border-bottom:1px solid var(--line)}
+  .tabs button{border:0;background:none;padding:12px 10px;color:var(--muted);border-bottom:2px solid transparent;font-weight:500;font-size:14px}
+  .tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+  #panelBody{flex:1;overflow-y:auto;padding:12px 16px 20px}
+  .plist{list-style:none;margin:0;padding:0}
+  .plist li{border-bottom:1px solid var(--line)}
+  .plist .it{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:11px 4px;font-size:14px;line-height:1.45}
+  .plist .it:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+  .plist .sub{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .plist mark{background:color-mix(in srgb,var(--accent-2) 55%,transparent);color:inherit;border-radius:2px}
+  .plist .row2{display:flex;align-items:flex-start;gap:6px}
+  .plist .row2 .it{flex:1}
+  .plist .act{display:flex;gap:2px;padding-top:8px}
+  .plist .act button{border:0;background:none;color:var(--muted);padding:4px 6px;border-radius:6px;font-size:13px}
+  .plist .act button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+  .dot.yellow{background:#f5c400}.dot.green{background:#3cb371}.dot.blue{background:#4a90e2}.dot.pink{background:#e75fa3}
+  .note{display:block;margin-top:6px;padding:6px 9px;border-left:3px solid var(--accent);background:var(--paper);border-radius:0 6px 6px 0;color:var(--ink-2);font-size:13px;white-space:pre-wrap}
+  .psearch{display:flex;gap:6px;margin-bottom:10px}
+  .psearch input{flex:1;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit}
+  .pempty{color:var(--muted);font-size:14px;padding:18px 4px;line-height:1.5}
+  .ptools{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .ptools .btn{padding:6px 10px;font-size:13px}
+
+  /* ===== Selection popup + dictionary ===== */
+  #selPop{position:fixed;z-index:45;background:var(--ink);color:var(--paper);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:6px;display:none;max-width:min(360px,94vw)}
+  #selPop.show{display:block}
+  #selPop .acts{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+  #selPop button{border:0;background:none;color:inherit;padding:7px 9px;border-radius:8px;font-size:13px}
+  #selPop button:hover{background:rgba(255,255,255,.14)}
+  #selPop .sw{width:22px;height:22px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.7);margin:0 2px}
+  #selPop .sw.yellow{background:#f5c400}#selPop .sw.green{background:#3cb371}#selPop .sw.blue{background:#4a90e2}#selPop .sw.pink{background:#e75fa3}
+  #selPop .sep{width:1px;align-self:stretch;background:rgba(255,255,255,.2);margin:4px 3px}
+  #selPop textarea{width:100%;min-height:80px;margin-top:6px;border:0;border-radius:8px;padding:8px;font:inherit;font-size:14px;background:var(--paper);color:var(--ink)}
+  #selPop .dict{background:var(--card);color:var(--ink);border-radius:9px;margin-top:6px;padding:12px 14px;max-height:50vh;overflow:auto;font-size:14px;line-height:1.5}
+  #selPop .dict h4{margin:0;font-family:var(--serif);font-size:20px;font-weight:500}
+  #selPop .dict .ph{color:var(--muted);font-size:13px}
+  #selPop .dict .pos{font-style:italic;color:var(--accent);margin-top:10px;font-size:13px}
+  #selPop .dict ol{margin:4px 0 0;padding-left:20px}
+  #selPop .dict .ex{color:var(--muted);font-size:13px}
+  #selPop .dict a{color:var(--accent)}
+
+  /* ===== Read-aloud player ===== */
+  #tts{display:none;align-items:center;gap:8px;padding:8px 16px;border-top:1px solid var(--line);background:var(--card);font-size:13px;color:var(--ink-2)}
+  #tts.show{display:flex}
+  #tts .lbl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tts select{padding:5px 8px}
+  .rfoot .btn{padding:5px 10px;font-size:13px}
+  @media (prefers-reduced-motion:reduce){#settings,#panel{transition:none}}
+  @media (max-width:640px){#epubView{inset:0 12px}.nav{width:36px}.rbar .hide-sm{display:none}.rbar{gap:6px;padding:8px 10px}.rbar .btn{padding:7px 8px}}
 </style>
 </head>
 <body>
@@ -169,7 +263,7 @@
   <section id="welcome" class="welcome">
     <div>
       <h1>Your library, <em>everywhere you keep it.</em></h1>
-      <p>Point Merible Reader at any folder. It searches every subfolder for EPUB and PDF files, pulls out the covers, and builds a library you can open with one click.</p>
+      <p>Point Merible Reader at any folder. It searches every subfolder for EPUB, PDF, comic (CBZ) and text (TXT) files, pulls out the covers, and builds a library you can open with one click.</p>
       <div class="actions">
         <button class="btn primary" id="welcomeAdd">Choose a folder</button>
         <button class="btn" id="reopen" hidden></button>
@@ -185,8 +279,14 @@
     </div>
     <div class="tools">
       <div class="seg" id="typeSeg">
-        <button data-t="all" class="on">All</button><button data-t="epub">EPUB</button><button data-t="pdf">PDF</button>
+        <button data-t="all" class="on">All</button><button data-t="epub">EPUB</button><button data-t="pdf">PDF</button><button data-t="cbz">Comics</button><button data-t="txt">Text</button>
       </div>
+      <select id="status" aria-label="Reading status">
+        <option value="all">All books</option>
+        <option value="new">Not started</option>
+        <option value="reading">In progress</option>
+        <option value="done">Finished</option>
+      </select>
       <select id="sort">
         <option value="title">Sort: Title</option>
         <option value="author">Sort: Author</option>
@@ -194,6 +294,7 @@
         <option value="added">Sort: Folder order</option>
       </select>
       <span class="count" id="count"></span>
+      <button class="btn" id="openStats">Reading stats</button>
     </div>
     <div class="grid" id="grid"></div>
   </section>
@@ -207,7 +308,7 @@
     <button class="btn ghost" id="closeReader" title="Back to library (Esc)">← Library</button>
     <div class="title" id="rTitle"></div>
     <select id="toc" class="hide-sm" title="Contents"><option>Contents</option></select>
-    <div class="grp" id="fontGrp">
+    <div class="grp hide-sm" id="fontGrp">
       <button class="btn" id="fontDown" title="Smaller text">A−</button>
       <button class="btn" id="fontUp" title="Larger text">A+</button>
     </div>
@@ -216,6 +317,10 @@
       <button class="btn" id="zoomFit" title="Fit width">Fit</button>
       <button class="btn" id="zoomIn" title="Zoom in">+</button>
     </div>
+    <button class="btn ibtn" id="openSearch" title="Search in book (Ctrl+F)" aria-label="Search in book"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <button class="btn ibtn" id="bookmarkBtn" title="Bookmark this page (Ctrl+D)" aria-label="Bookmark this page" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
+    <button class="btn ibtn" id="openNotes" title="Contents, bookmarks & highlights" aria-label="Contents, bookmarks and highlights"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+    <button class="btn ibtn" id="ttsBtn" title="Read aloud" aria-label="Read aloud"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
     <button class="btn gear" id="openSettings" title="Settings" aria-label="Settings">⚙︎ <span class="hide-sm">Settings</span></button>
   </div>
   <div class="stage">
@@ -224,10 +329,18 @@
     <div id="pdfView"></div>
     <button class="nav next" id="next" title="Next (→)">›</button>
   </div>
+  <div id="tts" role="region" aria-label="Read aloud">
+    <button class="btn ibtn" id="ttsPlay" aria-label="Pause">⏸</button>
+    <button class="btn ibtn" id="ttsStop" aria-label="Stop reading">■</button>
+    <span class="lbl" id="ttsLabel">Reading aloud…</span>
+    <select id="ttsRate" aria-label="Reading speed"></select>
+  </div>
   <div class="rfoot">
     <span id="locLabel">—</span>
-    <input type="range" id="seek" min="0" max="100" value="0">
+    <input type="range" id="seek" min="0" max="100" value="0" aria-label="Position in book">
     <span id="pageJump" hidden>Page <input type="number" id="pageNum" min="1" value="1"> / <span id="pageTotal">1</span></span>
+    <span id="timeLeft" class="hide-sm"></span>
+    <button class="btn" id="finishBtn" title="Mark this book as finished">Mark finished</button>
   </div>
 </div>
 
@@ -238,6 +351,21 @@
   <div class="sfoot"><button class="btn" id="resetSettings">Reset to defaults</button></div>
 </aside>
 
+<aside id="panel" aria-label="Book panel" aria-hidden="true">
+  <div class="shead"><h3 id="panelTitle">Notes</h3><button class="btn ghost" id="closePanel" aria-label="Close panel">✕</button></div>
+  <div class="tabs" role="tablist">
+    <button data-tab="contents">Contents</button><button data-tab="search">Search</button><button data-tab="bookmarks">Bookmarks</button><button data-tab="highlights">Highlights</button>
+  </div>
+  <div id="panelBody"></div>
+</aside>
+
+<div id="selPop" role="dialog" aria-label="Selected text"></div>
+
+<dialog id="stats" aria-labelledby="statsTitle">
+  <div class="shead"><h3 id="statsTitle">Reading stats</h3><button class="btn ghost" id="closeStats" aria-label="Close reading stats">✕</button></div>
+  <div class="dbody" id="statsBody"></div>
+</dialog>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -247,8 +375,13 @@
 const $ = s => document.querySelector(s);
 pdfjsLib.GlobalWorkerOptions.workerSrc = window.PDF_WORKER || 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-const state = { books: [], type: 'all', sort: 'title', q: '' };
-const EXT = /\.(epub|pdf)$/i;
+const state = { books: [], type: 'all', sort: 'title', status: 'all', q: '' };
+const EXT = /\.(epub|pdf|cbz|txt)$/i;
+const IMG = /\.(jpe?g|png|gif|webp|avif|bmp)$/i;
+// Text files that are almost never books
+const TXT_JUNK = /^(readme|read_me|license|licence|copying|changelog|changes|history|notice|authors|contributors|credits|todo|install|requirements|robots|manifest|version|log|debug|output|errors?|cmakelists|thirdparty)\b|[._-]log\.txt$/i;
+function typeOf(name) { const m = name.match(EXT); return m ? m[1].toLowerCase() : 'epub'; }
+function mimeOf(name) { const e = (name.match(/\.(\w+)$/) || [])[1]?.toLowerCase(); return { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', bmp: 'image/bmp' }[e] || 'application/octet-stream'; }
 const SKIP_DIRS = /^(\.|node_modules$|\$RECYCLE\.BIN$|System Volume Information$|Library$|AppData$)/;
 
 /* ---------- small storage helpers (safe if storage is blocked) ---------- */
@@ -405,20 +538,21 @@ async function reopenLast() {
   } catch { toast('Could not reopen — please choose the folder again'); }
 }
 
-function startScan(label) { $('#scanStatus').hidden = false; progress(`Searching “${label}” for EPUB and PDF files…`); }
+function startScan(label) { $('#scanStatus').hidden = false; progress(`Searching “${label}” for books…`); }
 function progress(msg) { $('#scanStatus span').textContent = msg; }
 
 async function loadBooks(found) {
   // Merge with existing library, de-duplicating by path
   const seen = new Set(state.books.map(b => b.path));
   let order = state.books.length;
+  found = found.filter(f => typeOf(f.name) !== 'txt' || (S.txt && !TXT_JUNK.test(f.name)));
   for (const f of found) {
     if (seen.has(f.path)) continue;
-    const type = /\.pdf$/i.test(f.name) ? 'pdf' : 'epub';
+    const type = typeOf(f.name);
     state.books.push({ id: f.path, path: f.path, name: f.name, type, title: prettyName(f.name), author: '', cover: null, metaDone: false, order: order++, getFile: f.getFile });
   }
   $('#scanStatus').hidden = true;
-  if (!found.length) { toast('No EPUB or PDF files found in that folder'); if (!state.books.length) return; }
+  if (!found.length) { toast('No books found in that folder'); if (!state.books.length) return; }
   else toast(`Added ${found.length} book${found.length === 1 ? '' : 's'}`);
   $('#welcome').hidden = true; $('#library').hidden = false;
   render();
@@ -433,18 +567,19 @@ function queueMeta() { for (const b of state.books) if (!b.metaDone && !b.queued
 function pumpMeta() {
   while (metaActive < META_LIMIT && metaQueue.length) {
     const b = metaQueue.shift(); metaActive++;
-    extractMeta(b).catch(() => {}).finally(() => { b.metaDone = true; metaActive--; updateCard(b); pumpMeta(); });
+    extractMeta(b).catch(() => {}).finally(() => { b.metaDone = true; metaActive--; b.hidden ? render() : updateCard(b); pumpMeta(); });
   }
 }
 
 async function extractMeta(b) {
   const file = await b.getFile();
   b.size = file.size; b.mtime = file.lastModified;
+  if (b.type === 'txt') { if (file.size < 4096) b.hidden = true; return; } // tiny notes, not books
   const key = `${b.path}|${file.size}|${file.lastModified}`;
   const cached = await idbGet('covers', key);
   if (cached) { Object.assign(b, cached); return; }
   const buf = await file.arrayBuffer();
-  if (b.type === 'epub') await epubMeta(b, buf); else await pdfMeta(b, buf);
+  if (b.type === 'epub') await epubMeta(b, buf); else if (b.type === 'cbz') await cbzMeta(b, buf); else await pdfMeta(b, buf);
   idbSet('covers', key, { title: b.title, author: b.author, cover: b.cover });
 }
 
@@ -492,6 +627,29 @@ async function pdfMeta(b, buf) {
   pdf.destroy();
 }
 
+// Comic book archives (.cbz): a zip of page images, optionally with ComicInfo.xml
+function cbzPages(zip) {
+  return Object.values(zip.files)
+    .filter(f => !f.dir && IMG.test(f.name) && !/(^|\/)(__MACOSX|\.)/.test(f.name))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+}
+async function cbzMeta(b, buf) {
+  const zip = await JSZip.loadAsync(buf);
+  const info = zip.file(/(^|\/)ComicInfo\.xml$/i)[0];
+  if (info) {
+    const x = new DOMParser().parseFromString(await info.async('string'), 'application/xml');
+    const t = n => x.getElementsByTagName(n)[0]?.textContent?.trim();
+    const series = t('Series'), num = t('Number'), title = t('Title');
+    if (series) b.title = series + (num ? ' #' + num : '') + (title && title !== series ? ' — ' + title : '');
+    else if (title) b.title = title;
+    b.author = t('Writer') || t('Penciller') || '';
+  }
+  const pages = cbzPages(zip);
+  if (!pages.length) return;
+  const first = pages.find(f => /cover/i.test(f.name.split('/').pop())) || pages[0];
+  b.cover = await shrink(new Blob([await first.async('blob')], { type: mimeOf(first.name) }));
+}
+
 function shrink(blob) {
   return new Promise(res => {
     const url = URL.createObjectURL(blob), img = new Image();
@@ -524,14 +682,26 @@ function coverHTML(b) {
   }
   return `<div class="cover">${inner}<span class="tag">${b.type.toUpperCase()}</span>${pct}</div>`;
 }
+function bookStatus(b) {
+  if (Stats.book(b.id).finished) return 'done';
+  return store.get('pos:' + b.id, null) ? 'reading' : 'new';
+}
+function statusHTML(b) {
+  const st = bookStatus(b);
+  if (st === 'done') return `<div class="st done">Finished ✓</div>`;
+  if (st === 'new') return `<div class="st new">New</div>`;
+  const pct = Math.round((store.get('pos:' + b.id, null)?.pct || 0) * 100), ms = Stats.book(b.id).ms || 0;
+  return `<div class="st">${pct}% read${ms >= 60000 ? ' · ' + fmtDur(ms) : ''}</div>`;
+}
 function cardHTML(b) {
   return `<button class="book" data-id="${esc(b.id)}" title="${esc(b.path)}">${coverHTML(b)}
-    <div class="meta"><div class="t">${esc(b.title)}</div><div class="a">${esc(b.author || '—')}</div></div></button>`;
+    <div class="meta"><div class="t">${esc(b.title)}</div><div class="a">${esc(b.author || '—')}</div>${statusHTML(b)}</div></button>`;
 }
 
 function filtered() {
   const q = state.q.toLowerCase();
-  let list = state.books.filter(b => (state.type === 'all' || b.type === state.type) &&
+  let list = state.books.filter(b => !b.hidden && (state.type === 'all' || b.type === state.type) &&
+    (state.status === 'all' || bookStatus(b) === state.status) &&
     (!q || (b.title + ' ' + b.author + ' ' + b.path).toLowerCase().includes(q)));
   const recent = store.get('recent', {});
   const cmp = {
@@ -545,10 +715,11 @@ function filtered() {
 
 function render() {
   const list = filtered();
-  $('#grid').innerHTML = list.map(cardHTML).join('') || `<p style="color:var(--muted)">No books match “${esc(state.q)}”.</p>`;
-  $('#count').textContent = `${list.length} of ${state.books.length} book${state.books.length === 1 ? '' : 's'}`;
+  const shown = state.books.filter(b => !b.hidden).length;
+  $('#grid').innerHTML = list.map(cardHTML).join('') || `<p style="color:var(--muted)">${state.q ? `No books match “${esc(state.q)}”.` : 'No books here yet.'}</p>`;
+  $('#count').textContent = `${list.length} of ${shown} book${shown === 1 ? '' : 's'}`;
   const recent = store.get('recent', {});
-  const cont = state.books.filter(b => recent[b.id]).sort((a, b) => recent[b.id] - recent[a.id]).slice(0, 10);
+  const cont = state.books.filter(b => recent[b.id] && !b.hidden && bookStatus(b) !== 'done').sort((a, b) => recent[b.id] - recent[a.id]).slice(0, 10);
   $('#continueWrap').hidden = !cont.length || !!state.q;
   $('#continueRow').innerHTML = cont.map(cardHTML).join('');
 }
@@ -566,6 +737,7 @@ document.addEventListener('click', e => {
 });
 $('#q').addEventListener('input', e => { state.q = e.target.value; render(); });
 $('#sort').addEventListener('change', e => { state.sort = e.target.value; store.set('sort', state.sort); render(); });
+$('#status').addEventListener('change', e => { state.status = e.target.value; render(); });
 $('#typeSeg').addEventListener('click', e => {
   const t = e.target.dataset.t; if (!t) return;
   state.type = t; document.querySelectorAll('#typeSeg button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); render();
@@ -574,6 +746,97 @@ $('#addFolder').onclick = chooseFolder;
 $('#welcomeAdd').onclick = chooseFolder;
 $('#reopen').onclick = reopenLast;
 $('#home').onclick = e => { e.preventDefault(); closeReader(); };
+
+/* ======================================================================
+   3b. READING TIME + STATS
+   Time counts only while a book is open, the window is visible and you
+   touched, typed or turned a page in the last 2 minutes (or read aloud).
+   ====================================================================== */
+function dayKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function fmtDur(ms) {
+  const m = Math.round(ms / 60000);
+  if (m < 1) return '< 1 min';
+  if (m < 60) return m + ' min';
+  const h = Math.floor(m / 60);
+  return h + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '');
+}
+const Stats = {
+  data: (() => { const d = store.get('stats', null); return d && d.books && d.days ? d : { books: {}, days: {} }; })(),
+  book(id) { return this.data.books[id] || {}; },
+  rec(id) { return this.data.books[id] || (this.data.books[id] = { ms: 0, first: Date.now() }); },
+  save() { store.set('stats', this.data); },
+  add(b, ms) {
+    const r = this.rec(b.id); r.ms = (r.ms || 0) + ms; r.last = Date.now(); r.title = b.title; r.author = b.author;
+    const d = dayKey(new Date()); this.data.days[d] = (this.data.days[d] || 0) + ms;
+    this.save();
+  },
+  setFinished(b, v) { const r = this.rec(b.id); r.title = b.title; if (v) r.finished = Date.now(); else delete r.finished; this.save(); }
+};
+
+let lastActive = Date.now(), trackT = Date.now();
+function activity() { lastActive = Date.now(); }
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, activity, { passive: true, capture: true }));
+function trackTick() {
+  const now = Date.now(), dt = Math.min(now - trackT, 30000); trackT = now;
+  if (R.book && $('#reader').classList.contains('open') && document.visibilityState === 'visible' && (now - lastActive < 120000 || TTS.active)) {
+    Stats.add(R.book, dt); updateTimeLeft();
+  }
+}
+setInterval(trackTick, 10000);
+document.addEventListener('visibilitychange', () => { trackTick(); });
+
+function updateTimeLeft() {
+  const el = $('#timeLeft'); if (!R.book) return;
+  const ms = Stats.book(R.book.id).ms || 0, p = store.get('pos:' + R.book.id, null)?.pct || 0;
+  el.textContent = ms > 5 * 60000 && p > 0.03 && p < 0.99 ? `≈ ${fmtDur(ms * (1 - p) / p)} left` : '';
+}
+function updateFinishBtn() {
+  if (!R.book) return;
+  const done = !!Stats.book(R.book.id).finished, b = $('#finishBtn');
+  b.textContent = done ? 'Finished ✓' : 'Mark finished';
+  b.classList.toggle('primary', done);
+  b.title = done ? 'Mark this book as not finished' : 'Mark this book as finished';
+}
+$('#finishBtn').onclick = () => {
+  const done = !Stats.book(R.book.id).finished;
+  Stats.setFinished(R.book, done); updateFinishBtn();
+  toast(done ? 'Marked as finished' : 'Marked as not finished');
+};
+
+function renderStats() {
+  const days = Stats.data.days, books = Stats.data.books;
+  const sum = a => a.reduce((x, y) => x + y, 0);
+  const today = new Date(); today.setHours(12, 0, 0, 0);
+  const back = n => { const d = new Date(today); d.setDate(d.getDate() - n); return d; };
+  const total = sum(Object.values(days));
+  const week = sum([0, 1, 2, 3, 4, 5, 6].map(n => days[dayKey(back(n))] || 0));
+  // consecutive days with reading, counting back from today (or from yesterday if nothing yet today)
+  let streak = 0, n = days[dayKey(today)] ? 0 : 1;
+  while (days[dayKey(back(n))] > 0) { streak++; n++; }
+  const finished = Object.values(books).filter(b => b.finished).length;
+  const reading = state.books.filter(b => !b.hidden && bookStatus(b) === 'reading').length;
+  const last14 = Array.from({ length: 14 }, (_, i) => { const d = back(13 - i); return { d, ms: days[dayKey(d)] || 0 }; });
+  const max = Math.max(...last14.map(x => x.ms), 1);
+  const fmtDay = d => d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  const top = Object.entries(books).filter(([, b]) => b.ms >= 60000).sort((a, b) => b[1].ms - a[1].ms).slice(0, 5);
+  $('#statsBody').innerHTML = !total ? `<p class="pempty">Open a book and start reading — your reading time, streaks and finished books will show up here.</p>` : `
+    <div class="tiles">
+      <div class="tile"><div class="k">Total reading time</div><div class="v">${fmtDur(total)}</div></div>
+      <div class="tile"><div class="k">Last 7 days</div><div class="v">${fmtDur(week)}</div></div>
+      <div class="tile"><div class="k">Day streak</div><div class="v">${streak} day${streak === 1 ? '' : 's'}</div></div>
+      <div class="tile"><div class="k">Books finished</div><div class="v">${finished}</div></div>
+      <div class="tile"><div class="k">In progress</div><div class="v">${reading}</div></div>
+    </div>
+    <h2 class="section" style="font-size:18px">Reading time, last 14 days</h2>
+    <div class="chart" aria-hidden="true">${last14.map(x => `<div class="col" tabindex="-1"><i style="height:${x.ms ? Math.max(2, x.ms / max * 100) : 0}%"></i><span class="tip">${esc(fmtDay(x.d))}: ${x.ms ? fmtDur(x.ms) : 'no reading'}</span></div>`).join('')}</div>
+    <div class="chart-x" aria-hidden="true">${last14.map((x, i) => `<span>${i % 2 === 1 || i === 13 ? x.d.getDate() : ''}</span>`).join('')}</div>
+    <table class="sr"><caption>Reading time per day, last 14 days</caption><tr><th>Day</th><th>Time</th></tr>${last14.map(x => `<tr><td>${esc(fmtDay(x.d))}</td><td>${x.ms ? fmtDur(x.ms) : '0 min'}</td></tr>`).join('')}</table>
+    ${top.length ? `<h2 class="section" style="font-size:18px;margin-top:26px">Most read</h2><ul class="toplist">${top.map(([id, b]) =>
+      `<li><span>${esc(b.title || prettyName(id.split(/[\\/]/).pop()))}${b.finished ? ' ✓' : ''}</span><span>${fmtDur(b.ms)}</span></li>`).join('')}</ul>` : ''}`;
+}
+$('#openStats').onclick = () => { trackTick(); renderStats(); $('#stats').showModal(); };
+$('#closeStats').onclick = () => $('#stats').close();
+$('#stats').addEventListener('click', e => { if (e.target.id === 'stats') $('#stats').close(); });
 
 /* ======================================================================
    4. SETTINGS
@@ -594,7 +857,20 @@ const ACCENTS = {
   plum:   { label: 'Plum',   c: '#8e44ad', c2: '#c99be0' }
 };
 const DEFAULTS = { theme: 'light', accent: 'ember', layout: 'auto', margin: 'normal', font: 'publisher', fontSize: 100, lineHeight: 'normal',
-                   controls: 'arrows', wheel: false, rtl: false, anim: 'slide', speed: 'normal' };
+                   align: 'publisher', spacing: 'normal', controls: 'arrows', wheel: false, rtl: false, anim: 'slide', speed: 'normal',
+                   voice: '', ttsRate: 100, ttsFollow: true, txt: true };
+// Reading fonts. Literata, Atkinson Hyperlegible and Lexend load from Google Fonts when online;
+// without internet the book falls back to a similar font installed on the device.
+const FONTS = {
+  publisher: null,
+  serif: 'Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif',
+  sans: '"Segoe UI", Inter, Roboto, Arial, sans-serif',
+  literata: 'Literata, Georgia, serif',
+  hyper: '"Atkinson Hyperlegible", Verdana, Tahoma, sans-serif',
+  lexend: 'Lexend, Verdana, "Segoe UI", sans-serif',
+  mono: 'ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace'
+};
+const WEB_FONTS = 'https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@400;700&display=swap';
 const SCHEMA = [
   { section: 'Appearance' },
   { key: 'theme', label: 'Color scheme', type: 'theme' },
@@ -603,17 +879,26 @@ const SCHEMA = [
   { key: 'layout', label: 'Pages', type: 'seg', options: [['auto', 'Auto'], ['single', 'Single page'], ['double', 'Two pages'], ['scroll', 'Scroll']],
     hint: 'Auto shows two pages side by side when the window is wide enough, and one page when it is narrow.' },
   { key: 'margin', label: 'Margins', type: 'seg', options: [['narrow', 'Narrow'], ['normal', 'Normal'], ['wide', 'Wide']] },
-  { section: 'Text (EPUB books)' },
-  { key: 'font', label: 'Font', type: 'seg', options: [['publisher', 'Book default'], ['serif', 'Serif'], ['sans', 'Sans-serif']] },
+  { section: 'Text (EPUB and TXT books)' },
+  { key: 'font', label: 'Font', type: 'seg', options: [['publisher', 'Book default'], ['serif', 'Serif'], ['sans', 'Sans-serif'], ['literata', 'Literata'], ['hyper', 'Atkinson Hyperlegible'], ['lexend', 'Lexend'], ['mono', 'Monospace']],
+    hint: 'Atkinson Hyperlegible and Lexend are designed to be easier to read, including for low vision and dyslexia.' },
   { key: 'fontSize', label: 'Text size', type: 'range', min: 70, max: 200, step: 10, unit: '%' },
   { key: 'lineHeight', label: 'Line spacing', type: 'seg', options: [['tight', 'Tight'], ['normal', 'Normal'], ['loose', 'Loose']] },
+  { key: 'spacing', label: 'Letter & word spacing', type: 'seg', options: [['normal', 'Normal'], ['wide', 'Wide'], ['wider', 'Extra wide']] },
+  { key: 'align', label: 'Text alignment', type: 'seg', options: [['publisher', 'Book default'], ['left', 'Left'], ['justify', 'Justified']] },
   { section: 'Turning pages' },
   { key: 'controls', label: 'Turn pages with', type: 'seg', options: [['arrows', 'Arrow buttons'], ['edges', 'Click page edges'], ['keys', 'Keyboard & swipe only']],
     hint: 'Arrow keys, Page Up/Down, the space bar and swiping always work.' },
   { key: 'wheel', label: 'Mouse wheel turns pages', type: 'toggle' },
   { key: 'rtl', label: 'Right-to-left reading (manga, Arabic, Hebrew)', type: 'toggle' },
   { key: 'anim', label: 'Page-turn animation', type: 'seg', options: [['none', 'None'], ['slide', 'Slide'], ['fade', 'Fade'], ['flip', 'Flip'], ['zoom', 'Zoom']] },
-  { key: 'speed', label: 'Animation speed', type: 'seg', options: [['fast', 'Fast'], ['normal', 'Normal'], ['slow', 'Slow']] }
+  { key: 'speed', label: 'Animation speed', type: 'seg', options: [['fast', 'Fast'], ['normal', 'Normal'], ['slow', 'Slow']] },
+  { section: 'Read aloud' },
+  { key: 'voice', label: 'Voice', type: 'voice', hint: 'Voices come from your device. Windows and Android let you add more voices in their speech settings.' },
+  { key: 'ttsRate', label: 'Speed', type: 'range', min: 50, max: 250, step: 10, unit: '%' },
+  { key: 'ttsFollow', label: 'Turn pages and highlight while reading', type: 'toggle' },
+  { section: 'Library' },
+  { key: 'txt', label: 'Include TXT files', type: 'toggle', hint: 'Small text files and files like README or LICENSE are skipped. Applies the next time you add or rescan a folder.' }
 ];
 
 let S = (() => {
@@ -636,6 +921,12 @@ function renderSettings() {
       `<button data-k="accent" data-v="${k}" class="${v === k ? 'on' : ''}" style="background:${a.c}" title="${a.label}" aria-label="${a.label}"></button>`).join('')}</div></div>`;
     if (f.type === 'seg') return `<div class="s-row"><div class="s-lab">${f.label}</div><div class="opts">${f.options.map(([k, l]) =>
       `<button data-k="${f.key}" data-v="${k}" class="${v === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>${hint}</div>`;
+    if (f.type === 'voice') {
+      const vs = TTS.voices.slice().sort((a, b) => (a.lang || '').localeCompare(b.lang || '') || a.name.localeCompare(b.name));
+      return `<div class="s-row"><div class="s-lab">${f.label}</div><select class="s-select" data-k="voice" aria-label="Voice">
+        <option value="">Automatic (matches the book's language)</option>${vs.map(v => `<option value="${esc(v.id)}" ${String(v.id) === String(S.voice) ? 'selected' : ''}>${esc(v.name)}${v.lang ? ' — ' + esc(v.lang) : ''}</option>`).join('')}
+        </select>${TTS.supported() ? hint : '<div class="s-hint">Read aloud is not available on this device.</div>'}</div>`;
+    }
     if (f.type === 'toggle') return `<div class="s-row"><label class="s-toggle">${esc(f.label)}<input type="checkbox" data-k="${f.key}" ${v ? 'checked' : ''}></label>${hint}</div>`;
     if (f.type === 'range') return `<div class="s-row"><div class="s-lab">${f.label}<output id="out-${f.key}">${v}${f.unit}</output></div>
       <input class="s-range" type="range" data-k="${f.key}" min="${f.min}" max="${f.max}" step="${f.step}" value="${v}">${hint}</div>`;
@@ -653,7 +944,8 @@ function setSetting(k, v) {
 function applySetting(k) {
   if (k === 'theme' || k === 'accent') { applyTheme(); applyEpubText(); }
   else if (k === 'layout' || k === 'margin') { applyReaderClasses(); if (R.rendition) restartEpub(); else if (R.pdf) renderPdf(); }
-  else if (k === 'font' || k === 'fontSize' || k === 'lineHeight') applyEpubText();
+  else if (k === 'font' || k === 'fontSize' || k === 'lineHeight' || k === 'align' || k === 'spacing') applyEpubText();
+  else if (k === 'ttsRate') syncRateSelect();
   else if (k === 'controls' || k === 'rtl') applyReaderClasses();
   else if (k === 'anim' || k === 'speed') previewAnim();
 }
@@ -699,6 +991,7 @@ $('#settingsBody').addEventListener('change', e => {
   const el = e.target; if (!el.dataset.k) return;
   if (el.type === 'checkbox') setSetting(el.dataset.k, el.checked);
   if (el.type === 'range') setSetting(el.dataset.k, +el.value);
+  if (el.tagName === 'SELECT') setSetting(el.dataset.k, el.value);
 });
 $('#settingsBody').addEventListener('input', e => {
   const el = e.target; if (el.type === 'range') $('#out-' + el.dataset.k).textContent = el.value + '%';
@@ -707,50 +1000,83 @@ $('#settingsBody').addEventListener('input', e => {
 /* ======================================================================
    5. READER
    ====================================================================== */
-const R = { book: null, epub: null, rendition: null, pdf: null, page: 1, scale: null, fit: 1, pdfDouble: false,
-            rendering: false, turning: false, themeSeq: 0, io: null, onScroll: null, lastWheel: 0 };
+const R = { book: null, kind: null, epub: null, rendition: null, pdf: null, page: 1, scale: null, fit: 1, pdfDouble: false,
+            rendering: false, turning: false, themeSeq: 0, io: null, onScroll: null, lastWheel: 0,
+            lang: 'en', toc: [], pdfText: {}, searchQ: '', searchResults: null, searchSeq: 0, searchMark: null, sel: null };
 
 async function openBook(b) {
   if (!b) return;
-  R.book = b;
+  if (R.book) closeReader();
+  R.book = b; R.kind = b.type;
+  Object.assign(R, { toc: [], pdfText: {}, searchQ: '', searchResults: null, searchMark: null, sel: null, lang: navigator.language || 'en' });
+  Notes.load(b.id);
   const recent = store.get('recent', {}); recent[b.id] = Date.now(); store.set('recent', recent);
+  trackT = Date.now(); activity();
   $('#reader').classList.add('open');
   $('#rTitle').innerHTML = `${esc(b.title)}<small>${esc(b.author)}</small>`;
-  const isPdf = b.type === 'pdf';
-  $('#epubView').style.display = isPdf ? 'none' : 'block';
-  $('#pdfView').style.display = isPdf ? 'block' : 'none';
-  $('#fontGrp').hidden = isPdf; $('#zoomGrp').hidden = !isPdf; $('#pageJump').hidden = !isPdf;
+  const paged = b.type === 'pdf' || b.type === 'cbz';
+  $('#epubView').style.display = paged ? 'none' : 'block';
+  $('#pdfView').style.display = paged ? 'block' : 'none';
+  $('#pdfView').classList.toggle('comic', b.type === 'cbz');
+  $('#fontGrp').hidden = paged; $('#zoomGrp').hidden = !paged; $('#pageJump').hidden = !paged;
+  $('#openSearch').disabled = b.type === 'cbz';
+  $('#ttsBtn').disabled = b.type === 'cbz' || !TTS.supported();
+  $('#toc').hidden = true;
   $('#locLabel').textContent = 'Opening…';
+  $('#timeLeft').textContent = '';
+  updateFinishBtn();
   try {
-    const buf = await (await b.getFile()).arrayBuffer();
-    isPdf ? await openPdf(buf) : await openEpub(buf);
+    let buf = await (await b.getFile()).arrayBuffer();
+    if (b.type === 'pdf') await openPaged(await pdfjsLib.getDocument({ data: buf }).promise);
+    else if (b.type === 'cbz') await openPaged(await openComic(buf));
+    else {
+      if (b.type === 'txt') buf = await txtToEpub(buf, b.title);
+      await openEpub(buf);
+    }
+    updateTimeLeft();
   } catch (err) {
     console.error(err); toast('Sorry — this file could not be opened'); closeReader();
   }
 }
 
 function closeReader() {
+  ttsStop(); hidePop(); closePanel();
   $('#reader').classList.remove('open');
   cleanupPdfScroll();
   if (R.rendition) { R.rendition.destroy(); R.rendition = null; }
   if (R.epub) { R.epub.destroy(); R.epub = null; }
   if (R.pdf) { R.pdf.destroy(); R.pdf = null; }
+  R.book = null; R.kind = null; R.searchSeq++;
   $('#epubView').innerHTML = ''; $('#pdfView').innerHTML = '';
   if (!$('#library').hidden) render();
 }
 
-function savePos(data) { store.set('pos:' + R.book.id, data); }
+function savePos(data, atEnd) {
+  store.set('pos:' + R.book.id, data);
+  // Reaching the last page marks the book finished once; "Mark finished" can undo it
+  const st = Stats.book(R.book.id);
+  if (atEnd && !st.finished && !st.autoDone) {
+    Stats.setFinished(R.book, true); Stats.rec(R.book.id).autoDone = true; Stats.save();
+    updateFinishBtn(); toast('You reached the end — marked as finished');
+  }
+}
 
 /* ---------- EPUB ---------- */
 async function openEpub(buf) {
-  R.epub = ePub(buf);
+  const epub = R.epub = ePub(buf);
   const saved = store.get('pos:' + R.book.id, null);
   await restartEpub(saved?.cfi);
 
-  R.epub.loaded.navigation.then(nav => {
+  epub.loaded.metadata.then(m => { if (m?.language && R.epub === epub) R.lang = m.language; }).catch(() => {});
+  epub.loaded.navigation.then(nav => {
+    if (R.epub !== epub) return;
     const opts = ['<option value="">Contents</option>'];
-    const add = (items, d) => items.forEach(i => { opts.push(`<option value="${esc(i.href)}">${'  '.repeat(d)}${esc(i.label.trim())}</option>`); if (i.subitems?.length) add(i.subitems, d + 1); });
+    const add = (items, d) => items.forEach(i => {
+      R.toc.push({ label: i.label.trim(), href: i.href, depth: d });
+      opts.push(`<option value="${esc(i.href)}">${'  '.repeat(d)}${esc(i.label.trim())}</option>`); if (i.subitems?.length) add(i.subitems, d + 1);
+    });
     add(nav.toc, 0); $('#toc').innerHTML = opts.join(''); $('#toc').hidden = nav.toc.length === 0;
+    if (panelOpen()) renderPanel();
   });
   R.epub.ready.then(() => R.epub.locations.generate(1200)).then(() => { if (R.rendition) updateEpubLoc(R.rendition.currentLocation()); });
 }
@@ -766,11 +1092,21 @@ async function restartEpub(cfi) {
   else Object.assign(opts, { flow: 'paginated', spread: S.layout === 'single' ? 'none' : 'auto', minSpreadWidth: S.layout === 'double' ? 0 : 900 });
   const rend = R.rendition = R.epub.renderTo('epubView', opts);
   applyEpubText();
-  rend.on('relocated', updateEpubLoc);
+  rend.on('relocated', loc => { updateEpubLoc(loc); hidePop(); activity(); });
   rend.on('keyup', keyNav);
   rend.on('touchstart', swipeStart);
   rend.on('touchend', swipeEnd);
-  rend.hooks.content.register(contents => contents.window.addEventListener('wheel', onWheel, { passive: false }));
+  rend.on('selected', onEpubSelected);
+  rend.hooks.content.register(contents => {
+    const w = contents.window;
+    w.addEventListener('wheel', onWheel, { passive: false });
+    w.addEventListener('mousedown', () => { hidePop(); activity(); });
+    w.addEventListener('touchstart', activity, { passive: true });
+    w.addEventListener('keydown', e => { activity(); if ((e.ctrlKey || e.metaKey) && /^[fd]$/i.test(e.key)) { e.preventDefault(); keyNav(e); } });
+    ensureFonts(contents.document);
+  });
+  for (const h of Notes.data.highlights) addEpubHl(h);
+  if (R.searchMark) addSearchMark(R.searchMark);
   await rend.display(cfi || undefined);
 }
 
@@ -781,8 +1117,26 @@ function updateEpubLoc(loc) {
   if (R.epub.locations.length()) pct = R.epub.locations.percentageFromCfi(cfi) || 0;
   $('#seek').value = Math.round(pct * 1000) / 10;
   $('#seek').disabled = !R.epub.locations.length();
-  $('#locLabel').textContent = R.epub.locations.length() ? `${Math.round(pct * 100)}%` : 'Reading';
-  savePos({ cfi, pct });
+  const chap = chapterOf(loc.start.href);
+  $('#locLabel').textContent = (R.epub.locations.length() ? `${Math.round(pct * 100)}%` : 'Reading') + (chap && innerWidth > 640 ? ' · ' + chap : '');
+  savePos({ cfi, pct }, !!loc.atEnd);
+  updateBookmarkBtn();
+}
+
+// Chapter title for a section, from the table of contents
+function chapterOf(href) {
+  if (!href || !R.toc.length) return '';
+  const base = h => { try { h = decodeURIComponent(h); } catch {} return h.split('#')[0].replace(/^(\.\.?\/)+/, ''); };
+  const t = base(href);
+  const hit = R.toc.find(i => { const b = base(i.href); return b && (b === t || t.endsWith('/' + b) || b.endsWith('/' + t)); });
+  return hit ? hit.label : '';
+}
+
+// Loads the web reading fonts into a chapter when one of them is selected
+function ensureFonts(doc) {
+  if (!doc?.head || !['literata', 'hyper', 'lexend'].includes(S.font) || doc.getElementById('merible-fonts')) return;
+  const l = doc.createElement('link'); l.id = 'merible-fonts'; l.rel = 'stylesheet'; l.href = WEB_FONTS;
+  doc.head.appendChild(l);
 }
 
 // Colors, font and spacing inside the book. Each change injects a fresh stylesheet and removes the old ones,
@@ -790,25 +1144,32 @@ function updateEpubLoc(loc) {
 function applyEpubText() {
   if (!R.rendition) return;
   const t = THEMES[S.theme];
-  const ff = { publisher: null, serif: 'Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif', sans: '"Segoe UI", Inter, Roboto, Arial, sans-serif' }[S.font];
-  const lh = { tight: '1.3', normal: '1.6', loose: '1.95' }[S.lineHeight];
+  const ff = FONTS[S.font] || null;
+  const lh = { tight: '1.3', normal: '1.6', loose: '1.95' }[S.lineHeight] || '1.6';
   const name = 'merible' + (++R.themeSeq);
   const text = { color: t.rfg + ' !important' };
   if (ff) text['font-family'] = ff + ' !important';
+  const sp = { normal: null, wide: ['0.04em', '0.14em'], wider: ['0.08em', '0.28em'] }[S.spacing];
+  if (sp) { text['letter-spacing'] = sp[0] + ' !important'; text['word-spacing'] = sp[1] + ' !important'; }
+  const block = { 'line-height': lh + ' !important' };
+  if (S.align === 'left') Object.assign(block, { 'text-align': 'left !important', hyphens: 'manual !important' });
+  if (S.align === 'justify') Object.assign(block, { 'text-align': 'justify !important', hyphens: 'auto !important', '-webkit-hyphens': 'auto !important' });
   R.rendition.themes.register(name, {
     'html, body': { background: t.rbg + ' !important', color: t.rfg + ' !important', 'line-height': lh },
-    'p, div, span, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, em, strong, i, b': text,
-    'p, li, blockquote': { 'line-height': lh + ' !important' },
-    'a, a *': { color: t.link + ' !important' }
+    'p, div, span, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, em, strong, i, b, a, dd, dt': text,
+    'p, li, blockquote, dd': block,
+    'a, a *': { color: t.link + ' !important' },
+    '::selection': { background: ACCENTS[S.accent].c2 + '88' }
   });
+  for (const c of R.rendition.getContents()) ensureFonts(c.document);
   for (const c of R.rendition.getContents()) c.document?.querySelectorAll('style[id^="epubjs-inserted-css-merible"]').forEach(el => el.remove());
   R.rendition.themes.select(name);
   R.rendition.themes.fontSize(S.fontSize + '%');
 }
 
 /* ---------- PDF ---------- */
-async function openPdf(buf) {
-  R.pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+async function openPaged(doc) {
+  R.pdf = doc;
   const saved = store.get('pos:' + R.book.id, null);
   R.page = Math.min(saved?.page || 1, R.pdf.numPages);
   R.scale = null; // fit
@@ -817,7 +1178,10 @@ async function openPdf(buf) {
   const outline = await R.pdf.getOutline().catch(() => null);
   if (outline?.length) {
     const opts = ['<option value="">Contents</option>'];
-    const add = (items, d) => items.forEach(i => { opts.push(`<option value='${esc(JSON.stringify(i.dest))}'>${'  '.repeat(d)}${esc(i.title)}</option>`); if (i.items?.length) add(i.items, d + 1); });
+    const add = (items, d) => items.forEach(i => {
+      R.toc.push({ label: i.title, dest: JSON.stringify(i.dest), depth: d });
+      opts.push(`<option value='${esc(JSON.stringify(i.dest))}'>${'  '.repeat(d)}${esc(i.title)}</option>`); if (i.items?.length) add(i.items, d + 1);
+    });
     add(outline, 0); $('#toc').innerHTML = opts.join(''); $('#toc').hidden = false;
   } else $('#toc').hidden = true;
   await renderPdf();
@@ -825,14 +1189,61 @@ async function openPdf(buf) {
 
 function renderPdf() { if (!R.pdf) return; return S.layout === 'scroll' ? buildPdfScroll() : renderPdfPaged(); }
 
-async function drawPage(page, scale) {
+// One page = canvas + highlight layer + (PDF only) a transparent text layer for selecting, searching and highlighting
+async function drawPage(page, scale, n) {
   const dpr = window.devicePixelRatio || 1;
   const vp = page.getViewport({ scale: scale * dpr });
   const c = document.createElement('canvas');
   c.width = vp.width; c.height = vp.height;
-  c.style.width = vp.width / dpr + 'px'; c.style.height = vp.height / dpr + 'px';
+  const w = vp.width / dpr, h = vp.height / dpr;
+  c.style.width = w + 'px'; c.style.height = h + 'px';
   await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-  return c;
+  const wrap = document.createElement('div'); wrap.className = 'pg'; wrap.dataset.n = n;
+  wrap.style.width = w + 'px'; wrap.style.height = h + 'px';
+  const hl = document.createElement('div'); hl.className = 'hlLayer';
+  wrap.append(c, hl);
+  drawPdfHighlights(wrap);
+  if (R.kind === 'pdf') addTextLayer(page, wrap, scale).catch(e => console.warn('text layer', e));
+  return wrap;
+}
+
+async function addTextLayer(page, wrap, scale) {
+  const tc = await page.getTextContent();
+  const vp = page.getViewport({ scale });
+  const div = document.createElement('div'); div.className = 'textLayer';
+  div.style.setProperty('--scale-factor', scale);
+  wrap.appendChild(div);
+  if (pdfjsLib.TextLayer) await new pdfjsLib.TextLayer({ textContentSource: tc, container: div, viewport: vp }).render(); // pdf.js 4+
+  else await pdfjsLib.renderTextLayer({ textContentSource: tc, container: div, viewport: vp, textDivs: [] }).promise; // pdf.js 3
+  markSearchHits(div);
+}
+
+// Comic archives behave like a PDF whose pages are images, so every page layout, zoom and animation works for them too
+async function openComic(buf) {
+  const zip = await JSZip.loadAsync(buf);
+  const files = cbzPages(zip);
+  if (!files.length) throw new Error('No images in this comic');
+  const cache = new Map();
+  const bitmap = i => {
+    if (!cache.has(i)) {
+      cache.set(i, files[i].async('blob').then(bl => createImageBitmap(new Blob([bl], { type: mimeOf(files[i].name) }))));
+      if (cache.size > 16) cache.delete(cache.keys().next().value);
+    }
+    return cache.get(i);
+  };
+  return {
+    numPages: files.length,
+    async getPage(n) {
+      const bmp = await bitmap(n - 1);
+      return {
+        getViewport: ({ scale }) => ({ width: bmp.width * scale, height: bmp.height * scale, scale }),
+        render: ({ canvasContext: ctx, viewport }) => ({ promise: Promise.resolve().then(() => { ctx.imageSmoothingQuality = 'high'; ctx.drawImage(bmp, 0, 0, viewport.width, viewport.height); }) }),
+        getTextContent: async () => ({ items: [] })
+      };
+    },
+    getOutline: async () => null,
+    destroy() { cache.clear(); }
+  };
 }
 
 // Two-page spreads read like a printed book: the cover alone, then 2–3, 4–5, …
@@ -856,7 +1267,7 @@ async function renderPdfPaged() {
     R.fit = fit;
     const scale = R.scale || fit;
     const row = document.createElement('div'); row.className = 'prow';
-    for (const page of pages) row.appendChild(await drawPage(page, scale));
+    for (let i = 0; i < pages.length; i++) row.appendChild(await drawPage(pages[i], scale, nums[i]));
     view.innerHTML = ''; view.appendChild(row); view.scrollTop = 0;
     updatePdfLoc();
   } finally { R.rendering = false; }
@@ -883,7 +1294,7 @@ async function buildPdfScroll() {
       const s = e.target;
       if (e.isIntersecting && !s.dataset.done) {
         s.dataset.done = '1';
-        R.pdf.getPage(+s.dataset.n).then(pg => drawPage(pg, scale)).then(c => {
+        R.pdf.getPage(+s.dataset.n).then(pg => drawPage(pg, scale, +s.dataset.n)).then(c => {
           if (R.io !== io || !s.dataset.done) return;
           s.innerHTML = ''; s.appendChild(c); s.style.width = c.style.width; s.style.height = c.style.height;
         }).catch(() => {});
@@ -921,7 +1332,8 @@ function updatePdfLoc() {
   const pct = n > 1 ? (R.page - 1) / (n - 1) : 1;
   $('#seek').value = Math.round(pct * 1000) / 10;
   $('#locLabel').textContent = (last > R.page ? `Pages ${R.page}–${last} · ` : '') + `${Math.round(pct * 100)}%`;
-  savePos({ page: R.page, pct });
+  savePos({ page: R.page, pct }, S.layout === 'scroll' ? R.page >= n : last >= n);
+  updateBookmarkBtn(); hidePop(); activity();
 }
 
 function pdfGo(n) {
@@ -985,11 +1397,17 @@ const goRight = () => turn(!S.rtl);
 const goLeft = () => turn(S.rtl);
 
 function keyNav(e) {
-  if (!$('#reader').classList.contains('open') || $('#settings').classList.contains('open')) {
-    if (e.key === 'Escape') closeSettings();
+  if ($('#stats').open) return;
+  if ($('#selPop').classList.contains('show') && e.key === 'Escape') return hidePop();
+  if (!$('#reader').classList.contains('open') || $('#settings').classList.contains('open') || panelOpen()) {
+    if (e.key === 'Escape') { closeSettings(); closePanel(); }
+    else if (panelOpen() && (e.ctrlKey || e.metaKey) && /^f$/i.test(e.key)) { e.preventDefault?.(); openPanel('search'); }
     return;
   }
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if ((e.ctrlKey || e.metaKey) && /^f$/i.test(e.key)) { e.preventDefault?.(); if (R.kind !== 'cbz') openPanel('search'); return; }
+  if ((e.ctrlKey || e.metaKey) && /^d$/i.test(e.key)) { e.preventDefault?.(); toggleBookmark(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
   if (e.key === 'ArrowRight') { e.preventDefault?.(); goRight(); }
   else if (e.key === 'ArrowLeft') { e.preventDefault?.(); goLeft(); }
   else if (e.key === 'PageDown' || e.key === ' ') { e.preventDefault?.(); turn(true); }
@@ -1034,8 +1452,8 @@ $('#seek').addEventListener('change', e => {
   else if (R.pdf) pdfGo(Math.round(p * (R.pdf.numPages - 1)) + 1);
 });
 $('#pageNum').addEventListener('change', e => pdfGo(+e.target.value));
-$('#toc').addEventListener('change', async e => {
-  const v = e.target.value; if (!v) return;
+async function goToc(v) {
+  if (!v) return;
   if (R.rendition) R.rendition.display(v);
   else if (R.pdf) {
     try {
@@ -1043,8 +1461,8 @@ $('#toc').addEventListener('change', async e => {
       if (dest) pdfGo((await R.pdf.getPageIndex(dest[0])) + 1);
     } catch {}
   }
-  e.target.selectedIndex = 0;
-});
+}
+$('#toc').addEventListener('change', e => { goToc(e.target.value); e.target.selectedIndex = 0; });
 $('#fontUp').onclick = () => setSetting('fontSize', Math.min(200, S.fontSize + 10));
 $('#fontDown').onclick = () => setSetting('fontSize', Math.max(70, S.fontSize - 10));
 $('#zoomIn').onclick = () => { R.scale = (R.scale || R.fit) * 1.2; renderPdf(); };
@@ -1055,9 +1473,687 @@ let rz; window.addEventListener('resize', () => {
   rz = setTimeout(() => { if (R.pdf && !R.scale) renderPdf(); }, 200);
 });
 
+/* ======================================================================
+   6. BOOKMARKS, HIGHLIGHTS + NOTES
+   Saved per book under merible:notes:<book>. EPUB/TXT positions are CFIs;
+   PDF highlights are rectangles relative to the page, so they survive zoom.
+   ====================================================================== */
+const Notes = {
+  data: { bookmarks: [], highlights: [] },
+  load(id) { const d = store.get('notes:' + id, null); this.data = { bookmarks: d?.bookmarks || [], highlights: d?.highlights || [] }; },
+  save() { if (R.book) store.set('notes:' + R.book.id, this.data); }
+};
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const HL_COLORS = { yellow: '#f5c400', green: '#3cb371', blue: '#4a90e2', pink: '#e75fa3' };
+let lastColor = store.get('hlColor', 'yellow');
+const cfiCmp = (a, b) => { try { return new ePub.CFI().compare(a, b); } catch { return 0; } };
+
+function currentLoc() {
+  if (R.rendition) {
+    const l = R.rendition.currentLocation();
+    if (!l?.start) return null;
+    const pct = R.epub.locations.length() ? R.epub.locations.percentageFromCfi(l.start.cfi) : null;
+    return { cfi: l.start.cfi, end: l.end?.cfi, href: l.start.href, pct };
+  }
+  if (R.pdf) return { page: R.page, last: pdfLastVisible(), pct: R.pdf.numPages > 1 ? (R.page - 1) / (R.pdf.numPages - 1) : 1 };
+  return null;
+}
+function bookmarksHere() {
+  const l = currentLoc(); if (!l) return [];
+  if (l.cfi) return Notes.data.bookmarks.filter(b => b.cfi && cfiCmp(b.cfi, l.cfi) >= 0 && (!l.end || cfiCmp(b.cfi, l.end) <= 0));
+  return Notes.data.bookmarks.filter(b => b.page >= l.page && b.page <= l.last);
+}
+function updateBookmarkBtn() {
+  const on = bookmarksHere().length > 0, b = $('#bookmarkBtn');
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+  b.title = on ? 'Remove bookmark (Ctrl+D)' : 'Bookmark this page (Ctrl+D)';
+}
+function toggleBookmark() {
+  if (!R.book) return;
+  const here = bookmarksHere();
+  if (here.length) {
+    Notes.data.bookmarks = Notes.data.bookmarks.filter(b => !here.includes(b));
+    toast('Bookmark removed');
+  } else {
+    const l = currentLoc(); if (!l) return;
+    const label = l.cfi ? (chapterOf(l.href) || 'Bookmark') : `Page ${l.page}`;
+    Notes.data.bookmarks.push({ id: uid(), cfi: l.cfi, page: l.page, label, pct: l.pct, created: Date.now() });
+    toast('Page bookmarked');
+  }
+  Notes.save(); updateBookmarkBtn();
+  if (panelOpen()) renderPanel();
+}
+function goTo(item) {
+  if (item.cfi && R.rendition) R.rendition.display(item.cfi);
+  else if (item.page && R.pdf) pdfGo(item.page);
+}
+function sortByPos(list) {
+  return list.slice().sort((a, b) => a.cfi && b.cfi ? cfiCmp(a.cfi, b.cfi) : (a.page || 0) - (b.page || 0) || (a.rects?.[0]?.[1] || 0) - (b.rects?.[0]?.[1] || 0));
+}
+
+// ---- EPUB highlights (drawn by epub.js over the page) ----
+let hlClickAt = 0;
+function addEpubHl(h) {
+  if (!R.rendition || !h.cfi) return;
+  try {
+    R.rendition.annotations.highlight(h.cfi, { id: h.id }, e => {
+      if (Date.now() - hlClickAt < 500) return; hlClickAt = Date.now(); // click + touchstart both fire
+      e?.stopPropagation?.();
+      const r = e?.target?.getBoundingClientRect?.() || { left: e.clientX, top: e.clientY, bottom: e.clientY, width: 0 };
+      showPop({ hl: h.id }, r);
+    }, 'mhl', { fill: HL_COLORS[h.color] || HL_COLORS.yellow, 'fill-opacity': '0.38', 'mix-blend-mode': 'multiply' });
+  } catch (e) { console.warn('highlight', e); }
+}
+function removeEpubHl(h) { try { R.rendition?.annotations.remove(h.cfi, 'highlight'); } catch {} }
+
+// ---- PDF highlights (our own layer above each page) ----
+function drawPdfHighlights(wrap) {
+  const layer = wrap.querySelector('.hlLayer'); if (!layer) return;
+  const n = +wrap.dataset.n;
+  layer.innerHTML = Notes.data.highlights.filter(h => h.page === n).map(h => h.rects.map(r =>
+    `<i class="hl-${h.color}" data-hl="${h.id}" style="left:${r[0] * 100}%;top:${r[1] * 100}%;width:${r[2] * 100}%;height:${r[3] * 100}%"></i>`).join('')).join('');
+}
+function refreshPdfHighlights() { document.querySelectorAll('#pdfView .pg').forEach(drawPdfHighlights); }
+
+function addHighlight(sel, color) {
+  const h = { id: uid(), color, text: sel.text, note: '', created: Date.now() };
+  if (sel.cfi) {
+    const l = currentLoc();
+    Object.assign(h, { cfi: sel.cfi, chapter: chapterOf(sel.href || l?.href), pct: l?.pct ?? null });
+  } else Object.assign(h, { page: sel.page, rects: sel.rects });
+  Notes.data.highlights.push(h); Notes.save();
+  lastColor = color; store.set('hlColor', color);
+  if (h.cfi) addEpubHl(h); else refreshPdfHighlights();
+  clearSelection();
+  if (panelOpen()) renderPanel();
+  return h;
+}
+function updateHighlight(id, patch) {
+  const h = Notes.data.highlights.find(x => x.id === id); if (!h) return;
+  if (patch.color && patch.color !== h.color && h.cfi) { removeEpubHl(h); Object.assign(h, patch); addEpubHl(h); }
+  else Object.assign(h, patch);
+  if (patch.color) { lastColor = patch.color; store.set('hlColor', patch.color); }
+  Notes.save(); if (!h.cfi) refreshPdfHighlights();
+  if (panelOpen()) renderPanel();
+}
+function deleteHighlight(id) {
+  const h = Notes.data.highlights.find(x => x.id === id); if (!h) return;
+  if (h.cfi) removeEpubHl(h);
+  Notes.data.highlights = Notes.data.highlights.filter(x => x !== h); Notes.save();
+  if (!h.cfi) refreshPdfHighlights();
+  if (panelOpen()) renderPanel();
+  toast('Highlight deleted');
+}
+function clearSelection() {
+  try { window.getSelection()?.removeAllRanges(); } catch {}
+  for (const c of R.rendition?.getContents() || []) { try { c.window.getSelection().removeAllRanges(); } catch {} }
+}
+
+/* ======================================================================
+   7. SELECTION POPUP: highlight · note · define · copy · search
+   ====================================================================== */
+// EPUB / TXT: epub.js reports the selected range as a CFI
+function onEpubSelected(cfiRange, contents) {
+  let range, text = '';
+  try { range = contents.range(cfiRange); text = range.toString(); } catch { return; }
+  text = text.replace(/\s+/g, ' ').trim();
+  if (!text) return;
+  const ifr = contents.window.frameElement?.getBoundingClientRect() || { left: 0, top: 0 };
+  const r = range.getBoundingClientRect();
+  showPop({ cfi: cfiRange, href: R.epub?.spine.get(contents.sectionIndex)?.href, text },
+          { left: ifr.left + r.left, top: ifr.top + r.top, bottom: ifr.top + r.bottom, width: r.width });
+}
+
+// PDF: text is selected in the transparent text layer
+let pdfPointerDown = false, pdfSelT = 0;
+function pdfSelectionCheck() {
+  if (R.kind !== 'pdf' || pdfPointerDown) return;
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+  const range = sel.getRangeAt(0);
+  const node = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+  const pg = node?.closest?.('#pdfView .pg'); if (!pg) return;
+  const pr = pg.getBoundingClientRect();
+  const rects = [...range.getClientRects()]
+    .filter(r => r.width > 1 && r.height > 1 && r.top >= pr.top - 2 && r.bottom <= pr.bottom + 2)
+    .map(r => [(r.left - pr.left) / pr.width, (r.top - pr.top) / pr.height, r.width / pr.width, r.height / pr.height].map(v => Math.round(v * 10000) / 10000));
+  const text = sel.toString().replace(/\s+/g, ' ').trim();
+  if (!text || !rects.length) return;
+  const b = range.getBoundingClientRect();
+  showPop({ page: +pg.dataset.n, rects: mergeRects(rects), text }, { left: b.left, top: b.top, bottom: b.bottom, width: b.width });
+}
+// Joins the many small boxes of one text line into one box
+function mergeRects(rs) {
+  const out = [];
+  for (const r of rs.sort((a, b) => a[1] - b[1] || a[0] - b[0])) {
+    const o = out.find(o => Math.abs(o[1] - r[1]) < r[3] * 0.5 && Math.abs(o[3] - r[3]) < r[3] * 0.6 && r[0] <= o[0] + o[2] + 0.02 && r[0] + r[2] >= o[0] - 0.02);
+    if (o) { const x1 = Math.min(o[0], r[0]), x2 = Math.max(o[0] + o[2], r[0] + r[2]); o[0] = x1; o[2] = x2 - x1; }
+    else out.push(r.slice());
+  }
+  return out;
+}
+$('#pdfView').addEventListener('pointerdown', e => { pdfPointerDown = true; hidePop(); });
+document.addEventListener('pointercancel', () => { pdfPointerDown = false; });
+document.addEventListener('pointerup', () => { if (pdfPointerDown) { pdfPointerDown = false; clearTimeout(pdfSelT); pdfSelT = setTimeout(pdfSelectionCheck, 60); } });
+document.addEventListener('selectionchange', () => { if (R.kind === 'pdf') { clearTimeout(pdfSelT); pdfSelT = setTimeout(pdfSelectionCheck, 400); } });
+// Tapping/clicking an existing PDF highlight opens it (the text layer sits on top, so hit-test by position)
+$('#pdfView').addEventListener('click', e => {
+  const sel = window.getSelection(); if (sel && !sel.isCollapsed) return;
+  for (const i of document.querySelectorAll('#pdfView .hlLayer i')) {
+    const r = i.getBoundingClientRect();
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { showPop({ hl: i.dataset.hl }, r); return; }
+  }
+});
+
+const pop = $('#selPop');
+let popAnchor = null;
+function showPop(sel, rect, mode = 'actions') {
+  R.sel = sel; popAnchor = rect || popAnchor;
+  const h = sel.hl ? Notes.data.highlights.find(x => x.id === sel.hl) : null;
+  if (sel.hl && !h) return;
+  const text = h ? h.text : sel.text;
+  const swatches = Object.keys(HL_COLORS).map(c => `<button class="sw ${c}" data-act="color" data-c="${c}" title="${h ? 'Change to ' : 'Highlight '}${c}" aria-label="${h ? 'Change color to ' : 'Highlight in '}${c}"${h?.color === c ? ' aria-pressed="true" style="outline:2px solid #fff"' : ''}></button>`).join('');
+  const oneWord = text.split(/\s+/).length <= 3 && text.length <= 40;
+  let html = `<div class="acts">${swatches}<span class="sep"></span>
+    <button data-act="note">${h?.note ? 'Edit note' : 'Note'}</button>
+    ${oneWord ? '<button data-act="define">Define</button>' : ''}
+    <button data-act="copy">Copy</button>
+    ${!h && R.kind !== 'cbz' ? '<button data-act="search">Search</button>' : ''}
+    ${!h && TTS.supported() ? '<button data-act="speak">Speak</button>' : ''}
+    ${h ? '<button data-act="delete">Delete</button>' : ''}</div>`;
+  if (mode === 'note') html += `<textarea id="noteText" placeholder="Write a note…" aria-label="Note">${esc(h?.note || '')}</textarea>
+    <div class="acts" style="justify-content:flex-end;margin-top:4px"><button data-act="cancel">Cancel</button><button data-act="saveNote" style="font-weight:600">Save note</button></div>`;
+  if (mode === 'define') html += `<div class="dict" id="dict" aria-live="polite">Looking up “${esc(cleanWord(text))}”…</div>`;
+  pop.innerHTML = html;
+  pop.classList.add('show');
+  placePop();
+  if (mode === 'note') setTimeout(() => $('#noteText')?.focus(), 30);
+}
+function placePop() {
+  if (!popAnchor) return;
+  const w = pop.offsetWidth, h = pop.offsetHeight, a = popAnchor;
+  let left = a.left + (a.width || 0) / 2 - w / 2;
+  left = Math.max(8, Math.min(innerWidth - w - 8, left));
+  let top = a.top - h - 10;
+  if (top < 8) top = Math.min(innerHeight - h - 8, (a.bottom ?? a.top) + 10);
+  pop.style.left = left + 'px'; pop.style.top = Math.max(8, top) + 'px';
+}
+function hidePop() { if (pop.classList.contains('show')) { pop.classList.remove('show'); pop.innerHTML = ''; } }
+document.addEventListener('pointerdown', e => { if (!pop.contains(e.target) && !e.target.closest?.('#pdfView')) hidePop(); });
+
+pop.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const sel = R.sel; if (!sel) return;
+  const h = sel.hl ? Notes.data.highlights.find(x => x.id === sel.hl) : null;
+  const text = h ? h.text : sel.text;
+  switch (b.dataset.act) {
+    case 'color':
+      if (h) { updateHighlight(h.id, { color: b.dataset.c }); hidePop(); }
+      else { addHighlight(sel, b.dataset.c); hidePop(); }
+      break;
+    case 'note': {
+      if (h) return showPop({ hl: h.id }, null, 'note');
+      const nh = addHighlight(sel, lastColor);
+      showPop({ hl: nh.id }, null, 'note');
+      break;
+    }
+    case 'saveNote': if (h) { updateHighlight(h.id, { note: $('#noteText').value.trim() }); toast('Note saved'); } hidePop(); break;
+    case 'cancel': hidePop(); break;
+    case 'delete': if (h) deleteHighlight(h.id); hidePop(); break;
+    case 'copy': copyText(text).then(ok => toast(ok ? 'Copied' : 'Could not copy')); hidePop(); clearSelection(); break;
+    case 'search': hidePop(); clearSelection(); openPanel('search'); $('#searchInput').value = text.slice(0, 100); runSearch(text.slice(0, 100)); break;
+    case 'speak': hidePop(); TTS.say(text); break;
+    case 'define': showPop(sel, null, 'define'); lookUp(cleanWord(text)); break;
+  }
+});
+pop.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.stopPropagation(); hidePop(); }
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.id === 'noteText') pop.querySelector('[data-act="saveNote"]')?.click();
+});
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch {}
+  try { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch { return false; }
+}
+
+// ---- Dictionary: free English dictionary (dictionaryapi.dev), Wiktionary for every language ----
+function cleanWord(t) { return t.trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''); }
+async function lookUp(word) {
+  const lang = (R.lang || 'en').slice(0, 2).toLowerCase();
+  const wikt = `<p style="margin:10px 0 0"><a href="https://${esc(lang)}.wiktionary.org/wiki/${encodeURIComponent(word)}" target="_blank" rel="noopener">Look up “${esc(word)}” on Wiktionary ↗</a></p>`;
+  const show = html => { const d = $('#dict'); if (d) { d.innerHTML = html; placePop(); } };
+  if (!word) return show('Select a word to look it up.');
+  if (lang !== 'en') return show(`<h4>${esc(word)}</h4>${wikt}`);
+  try {
+    const r = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(word.toLowerCase()));
+    if (r.status === 404) return show(`<h4>${esc(word)}</h4><p style="margin:6px 0 0">No definition found.</p>${wikt}`);
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.json(), e0 = data[0] || {};
+    const phon = e0.phonetic || e0.phonetics?.find(p => p.text)?.text || '';
+    const meanings = data.flatMap(e => e.meanings || []).slice(0, 4);
+    show(`<h4>${esc(e0.word || word)}</h4>${phon ? `<div class="ph">${esc(phon)}</div>` : ''}
+      ${meanings.map(m => `<div class="pos">${esc(m.partOfSpeech || '')}</div><ol>${(m.definitions || []).slice(0, 3).map(d =>
+        `<li>${esc(d.definition)}${d.example ? `<div class="ex">“${esc(d.example)}”</div>` : ''}</li>`).join('')}</ol>`).join('')}${wikt}`);
+  } catch {
+    show(`<h4>${esc(word)}</h4><p style="margin:6px 0 0">Couldn't reach the dictionary. Check your internet connection.</p>${wikt}`);
+  }
+}
+
+/* ======================================================================
+   8. SIDE PANEL: contents · search · bookmarks · highlights
+   ====================================================================== */
+let panelTab = 'contents';
+const panelOpen = () => $('#panel').classList.contains('open');
+function openPanel(tab) {
+  if (!R.book) return;
+  closeSettings(); hidePop();
+  if (tab) panelTab = tab;
+  if (R.kind === 'cbz' && panelTab === 'search') panelTab = 'bookmarks';
+  $('#panelTitle').textContent = R.book.title;
+  $('#panel').classList.add('open'); $('#panel').setAttribute('aria-hidden', 'false'); $('#scrim').classList.add('show');
+  renderPanel();
+  if (panelTab === 'search') setTimeout(() => { const i = $('#searchInput'); i?.focus(); i?.select(); }, 60);
+}
+function closePanel() {
+  if (!panelOpen()) return;
+  $('#panel').classList.remove('open'); $('#panel').setAttribute('aria-hidden', 'true');
+  if (!$('#settings').classList.contains('open')) $('#scrim').classList.remove('show');
+}
+function hlText(t, q) {
+  const s = esc(t); if (!q) return s;
+  const re = new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+  return s.replace(re, m => `<mark>${m}</mark>`);
+}
+function renderPanel() {
+  document.querySelectorAll('.tabs button').forEach(b => {
+    b.classList.toggle('on', b.dataset.tab === panelTab); b.setAttribute('aria-selected', b.dataset.tab === panelTab);
+    b.hidden = b.dataset.tab === 'search' && R.kind === 'cbz';
+  });
+  const body = $('#panelBody');
+  if (panelTab === 'contents') {
+    body.innerHTML = R.toc.length ? `<ul class="plist">${R.toc.map((t, i) =>
+      `<li><button class="it" data-toc="${i}" style="padding-left:${4 + t.depth * 16}px">${esc(t.label)}</button></li>`).join('')}</ul>`
+      : `<p class="pempty">This book has no table of contents. Use the slider at the bottom${R.pdf ? ' or type a page number' : ''} to move around.</p>`;
+  } else if (panelTab === 'search') {
+    const res = R.searchResults;
+    body.innerHTML = `<form class="psearch" id="searchForm"><input id="searchInput" type="search" placeholder="Search this book…" value="${esc(R.searchQ)}" aria-label="Search this book"><button class="btn primary">Search</button></form>
+      <div id="searchStatus" class="pempty" style="padding:4px" aria-live="polite">${res ? searchStatusText() : 'Find words or phrases anywhere in the book.'}</div>
+      <ul class="plist" id="searchList">${res ? searchItemsHTML(res) : ''}</ul>`;
+  } else if (panelTab === 'bookmarks') {
+    const list = sortByPos(Notes.data.bookmarks);
+    body.innerHTML = list.length ? `<ul class="plist">${list.map(b => `<li class="row2">
+        <button class="it" data-go-bm="${b.id}">${esc(b.label)}<span class="sub">${b.pct != null ? Math.round(b.pct * 100) + '% · ' : ''}${new Date(b.created).toLocaleDateString()}</span></button>
+        <span class="act"><button data-del-bm="${b.id}" aria-label="Delete bookmark">Delete</button></span></li>`).join('')}</ul>`
+      : `<p class="pempty">No bookmarks yet. Tap the bookmark button at the top (or press Ctrl+D) to save the page you're on.</p>`;
+  } else {
+    const list = sortByPos(Notes.data.highlights);
+    body.innerHTML = list.length ? `<div class="ptools"><button class="btn" id="copyNotes">Copy all</button>${Native?.kind === 'android' ? '' : '<button class="btn" id="saveNotes">Save as file</button>'}</div>
+      <ul class="plist">${list.map(h => `<li class="row2">
+        <button class="it" data-go-hl="${h.id}"><span class="dot ${h.color}"></span>${esc(h.text.length > 280 ? h.text.slice(0, 280) + '…' : h.text)}
+          ${h.note ? `<span class="note">${esc(h.note)}</span>` : ''}
+          <span class="sub">${h.page ? 'Page ' + h.page : esc(h.chapter || '') + (h.pct != null ? (h.chapter ? ' · ' : '') + Math.round(h.pct * 100) + '%' : '')}</span></button>
+        <span class="act"><button data-note-hl="${h.id}">${h.note ? 'Edit note' : 'Add note'}</button><button data-del-hl="${h.id}" aria-label="Delete highlight">Delete</button></span></li>`).join('')}</ul>`
+      : `<p class="pempty">No highlights yet. Select some text${R.kind === 'cbz' ? ' (not available for comics)' : ''}, then pick a color to highlight it or add a note.</p>`;
+  }
+}
+function searchStatusText() {
+  const n = R.searchResults?.length || 0;
+  return R.searching ? `Searching… ${n} found so far` : n ? `${n}${n >= 500 ? '+' : ''} result${n === 1 ? '' : 's'} for “${esc(R.searchQ)}”` : `No results for “${esc(R.searchQ)}”`;
+}
+function searchItemsHTML(res) {
+  return res.map((r, i) => `<li><button class="it" data-res="${i}">${hlText(r.excerpt, R.searchQ)}<span class="sub">${r.page ? 'Page ' + r.page : esc(r.chapter || '')}</span></button></li>`).join('');
+}
+function exportNotes() {
+  const b = R.book, list = sortByPos(Notes.data.highlights);
+  return `# ${b.title}${b.author ? ' — ' + b.author : ''}\n\nHighlights and notes from Merible Reader\n\n` + list.map(h =>
+    `> ${h.text}\n${h.note ? `\nNote: ${h.note}\n` : ''}\n(${h.page ? 'Page ' + h.page : (h.chapter || '') + (h.pct != null ? ' ' + Math.round(h.pct * 100) + '%' : '')})\n`).join('\n');
+}
+$('#panelBody').addEventListener('submit', e => { e.preventDefault(); clearTimeout(R.searchT); runSearch($('#searchInput').value); });
+$('#panelBody').addEventListener('input', e => {
+  if (e.target.id !== 'searchInput') return;
+  clearTimeout(R.searchT); R.searchT = setTimeout(() => runSearch(e.target.value), 450);
+});
+$('#panelBody').addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  const d = t.dataset;
+  if (d.toc) { const it = R.toc[+d.toc]; closePanel(); goToc(it.href || it.dest); }
+  else if (d.res) { const r = R.searchResults[+d.res]; closePanel(); showSearchResult(r); }
+  else if (d.goBm) { closePanel(); goTo(Notes.data.bookmarks.find(b => b.id === d.goBm)); }
+  else if (d.delBm) { Notes.data.bookmarks = Notes.data.bookmarks.filter(b => b.id !== d.delBm); Notes.save(); updateBookmarkBtn(); renderPanel(); }
+  else if (d.goHl) { closePanel(); goTo(Notes.data.highlights.find(h => h.id === d.goHl)); }
+  else if (d.delHl) deleteHighlight(d.delHl);
+  else if (d.noteHl) { closePanel(); showPop({ hl: d.noteHl }, { left: innerWidth / 2, top: innerHeight / 3, bottom: innerHeight / 3, width: 0 }, 'note'); }
+  else if (t.id === 'copyNotes') toast((await copyText(exportNotes())) ? 'Highlights copied' : 'Could not copy');
+  else if (t.id === 'saveNotes') {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([exportNotes()], { type: 'text/markdown' }));
+    a.download = R.book.title.replace(/[^\p{L}\p{N} _-]+/gu, '').trim().slice(0, 80) + ' - notes.md';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+});
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { panelTab = b.dataset.tab; renderPanel(); if (panelTab === 'search') $('#searchInput')?.focus(); });
+$('#closePanel').onclick = closePanel;
+$('#scrim').addEventListener('click', closePanel);
+$('#openNotes').onclick = () => openPanel(panelTab === 'search' ? 'contents' : panelTab);
+$('#openSearch').onclick = () => openPanel('search');
+$('#bookmarkBtn').onclick = toggleBookmark;
+
+/* ---------- search inside the book ---------- */
+async function pdfPageText(n) {
+  if (R.pdfText[n] == null) {
+    const tc = await (await R.pdf.getPage(n)).getTextContent();
+    R.pdfText[n] = tc.items.map(i => i.str + (i.hasEOL ? '\n' : '')).join(' ').replace(/\s+/g, ' ');
+  }
+  return R.pdfText[n];
+}
+async function runSearch(q) {
+  q = (q || '').trim();
+  const my = ++R.searchSeq;
+  R.searchQ = q; R.searchResults = []; R.searching = !!q;
+  markAllSearchHits();
+  const paint = () => {
+    if (my !== R.searchSeq || panelTab !== 'search' || !panelOpen()) return;
+    $('#searchStatus').innerHTML = q ? searchStatusText() : 'Find words or phrases anywhere in the book.';
+    $('#searchList').innerHTML = searchItemsHTML(R.searchResults);
+  };
+  if (q.length < 2) { R.searching = false; R.searchResults = q ? [] : null; return paint(); }
+  paint();
+  const book = R.book, res = R.searchResults, MAX = 500;
+  try {
+    if (R.epub) {
+      const epub = R.epub;
+      for (const item of epub.spine.spineItems) {
+        if (my !== R.searchSeq || R.epub !== epub) return;
+        try {
+          await item.load(epub.load.bind(epub));
+          for (const f of findInSection(item, q)) res.push({ ...f, chapter: chapterOf(item.href) });
+        } catch {} finally { try { item.unload(); } catch {} }
+        paint();
+        if (res.length >= MAX) break;
+        await new Promise(r => setTimeout(r));
+      }
+    } else if (R.pdf && R.kind === 'pdf') {
+      const ql = q.toLowerCase();
+      for (let p = 1; p <= R.pdf.numPages; p++) {
+        if (my !== R.searchSeq || R.book !== book) return;
+        const t = await pdfPageText(p), tl = t.toLowerCase();
+        for (let i = tl.indexOf(ql); i !== -1 && res.length < MAX; i = tl.indexOf(ql, i + ql.length)) {
+          const a = Math.max(0, i - 60), b = Math.min(t.length, i + ql.length + 60);
+          res.push({ page: p, excerpt: (a ? '…' : '') + t.slice(a, b).trim() + (b < t.length ? '…' : '') });
+        }
+        if (p % 5 === 0 || p === R.pdf.numPages) paint();
+        if (res.length >= MAX) break;
+      }
+    }
+  } finally { if (my === R.searchSeq) { R.searching = false; paint(); } }
+}
+// Finds every match in a chapter's body text (not its <head>), with a short excerpt around it
+function findInSection(item, q) {
+  const doc = item.document, root = doc.body || doc.documentElement, ql = q.toLowerCase(), out = [];
+  const tw = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node; (node = tw.nextNode());) {
+    const t = node.textContent, tl = t.toLowerCase();
+    for (let i = tl.indexOf(ql); i !== -1; i = tl.indexOf(ql, i + ql.length)) {
+      const r = doc.createRange(); r.setStart(node, i); r.setEnd(node, i + q.length);
+      const a = Math.max(0, i - 60), b = Math.min(t.length, i + q.length + 60);
+      out.push({ cfi: item.cfiFromRange(r), excerpt: ((a ? '…' : '') + t.slice(a, b) + (b < t.length ? '…' : '')).replace(/\s+/g, ' ').trim() });
+    }
+  }
+  return out;
+}
+function addSearchMark(cfi) { try { R.rendition.annotations.highlight(cfi, {}, null, 'mhit', { fill: '#ff9800', 'fill-opacity': '0.4', 'mix-blend-mode': 'multiply' }); } catch {} }
+function showSearchResult(r) {
+  if (r.cfi && R.rendition) {
+    if (R.searchMark) { try { R.rendition.annotations.remove(R.searchMark, 'highlight'); } catch {} }
+    R.searchMark = r.cfi; addSearchMark(r.cfi);
+    R.rendition.display(r.cfi);
+  } else if (r.page) pdfGo(r.page);
+}
+function markSearchHits(layer) {
+  const q = R.searchQ.toLowerCase();
+  layer.querySelectorAll('span').forEach(s => s.classList.toggle('hit', q.length >= 2 && s.textContent.toLowerCase().includes(q)));
+}
+function markAllSearchHits() {
+  document.querySelectorAll('#pdfView .textLayer').forEach(markSearchHits);
+  if (R.rendition && R.searchMark && !R.searchQ) { try { R.rendition.annotations.remove(R.searchMark, 'highlight'); } catch {} R.searchMark = null; }
+}
+
+/* ======================================================================
+   9. READ ALOUD
+   Windows (and browsers): the Web Speech API with the system's voices.
+   Android: the Capacitor text-to-speech plugin (Android's own TTS engine).
+   Text is read in short chunks, so pausing, speed changes and page
+   following work the same everywhere.
+   ====================================================================== */
+const TTS = {
+  active: false, paused: false, seq: 0, voices: [], utter: null,
+  plugin() { const C = window.Capacitor; return C?.isNativePlatform?.() ? C.Plugins?.TextToSpeech : null; },
+  supported() { return !!(this.plugin() || window.speechSynthesis); },
+  async loadVoices() {
+    const p = this.plugin();
+    if (p) { try { const r = await p.getSupportedVoices(); this.voices = (r.voices || []).map((v, i) => ({ id: String(i), name: v.name, lang: v.lang })); } catch {} }
+    else if (window.speechSynthesis) this.voices = speechSynthesis.getVoices().map(v => ({ id: v.voiceURI, name: v.name, lang: v.lang }));
+    if ($('#settings').classList.contains('open')) renderSettings();
+  },
+  // Speaks one chunk; resolves when it finishes or is stopped
+  speak(text) {
+    const rate = S.ttsRate / 100;
+    const p = this.plugin();
+    if (p) {
+      const opts = { text, lang: R.lang || 'en-US', rate, pitch: 1, volume: 1, category: 'playback' };
+      if (S.voice !== '' && this.voices[+S.voice]) opts.voice = +S.voice;
+      return p.speak(opts).catch(() => {});
+    }
+    return new Promise(res => {
+      const u = this.utter = new SpeechSynthesisUtterance(text);
+      u.rate = Math.min(10, Math.max(0.1, rate));
+      u.lang = R.lang || 'en';
+      const v = S.voice && speechSynthesis.getVoices().find(v => v.voiceURI === S.voice);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      // Some engines never fire "end": move on after a generous time instead of stalling
+      const guard = setTimeout(res, 4000 + text.length * 160 / rate);
+      u.onend = u.onerror = () => { clearTimeout(guard); res(); };
+      speechSynthesis.speak(u);
+    });
+  },
+  halt() {
+    const p = this.plugin();
+    if (p) p.stop().catch(() => {});
+    else if (window.speechSynthesis) speechSynthesis.cancel();
+  },
+  // Reads a selection once, outside the page-by-page reader
+  async say(text) {
+    ttsStop();
+    const my = ++this.seq; this.active = true; showPlayer('Reading selection');
+    for (const c of chunkText(text)) { if (my !== this.seq) return; $('#ttsLabel').textContent = c; await this.speak(c); }
+    if (my === this.seq) ttsStop();
+  }
+};
+if (window.speechSynthesis) speechSynthesis.addEventListener?.('voiceschanged', () => TTS.loadVoices());
+
+// Splits text into sentence-sized pieces (short pieces keep every speech engine happy)
+function chunkText(text, max = 220) {
+  text = (text || '').replace(/\s+/g, ' ').trim();
+  if (!text) return [];
+  let sents;
+  try { sents = [...new Intl.Segmenter(R.lang || undefined, { granularity: 'sentence' }).segment(text)].map(s => s.segment); }
+  catch { sents = text.match(/[^.!?…]+[.!?…]+["'”’)\]]*\s*|[^.!?…]+$/g) || [text]; }
+  const out = []; let cur = '';
+  const push = s => { s = s.trim(); if (s) out.push(s); };
+  for (let s of sents) {
+    while (s.length > max) { // very long sentence: break at a comma or space
+      let cut = s.lastIndexOf(', ', max); if (cut < max / 2) cut = s.lastIndexOf(' ', max); if (cut < 20) cut = max;
+      push(cur); cur = ''; push(s.slice(0, cut + 1)); s = s.slice(cut + 1);
+    }
+    if ((cur + s).length > max) { push(cur); cur = s; } else cur += s;
+  }
+  push(cur);
+  return out;
+}
+
+const BLOCKS = 'p,h1,h2,h3,h4,h5,h6,li,blockquote,pre,dd,dt,figcaption,td,th,div';
+function blockElements(doc) {
+  const els = [...doc.body.querySelectorAll(BLOCKS)].filter(el => !el.querySelector(BLOCKS) && el.textContent.trim());
+  return els.length ? els : [doc.body];
+}
+function contentsFor(index) { return R.rendition?.getContents().find(c => c.sectionIndex === index); }
+function setTtsMark(cfi) {
+  if (R.ttsMark) { try { R.rendition.annotations.remove(R.ttsMark, 'highlight'); } catch {} R.ttsMark = null; }
+  if (cfi && S.ttsFollow && R.rendition) { R.ttsMark = cfi; try { R.rendition.annotations.highlight(cfi, {}, null, 'mtts', { fill: ACCENTS[S.accent].c, 'fill-opacity': '0.16', 'mix-blend-mode': 'multiply' }); } catch {} }
+}
+
+function showPlayer(label) {
+  $('#tts').classList.add('show'); $('#ttsBtn').classList.add('on');
+  $('#ttsPlay').textContent = TTS.paused ? '▶' : '⏸'; $('#ttsPlay').setAttribute('aria-label', TTS.paused ? 'Resume reading' : 'Pause');
+  if (label) $('#ttsLabel').textContent = label;
+  syncRateSelect();
+}
+function syncRateSelect() {
+  const sel = $('#ttsRate'), vals = [75, 100, 125, 150, 175, 200];
+  if (!vals.includes(S.ttsRate)) vals.push(S.ttsRate), vals.sort((a, b) => a - b);
+  sel.innerHTML = vals.map(v => `<option value="${v}" ${v === S.ttsRate ? 'selected' : ''}>${v / 100}×</option>`).join('');
+}
+function ttsStop() {
+  TTS.seq++; TTS.active = false; TTS.paused = false; R.ttsPos = null;
+  TTS.halt(); setTtsMark(null);
+  $('#tts').classList.remove('show'); $('#ttsBtn').classList.remove('on');
+}
+function ttsPause() {
+  TTS.seq++; TTS.active = false; TTS.paused = true; TTS.halt();
+  showPlayer('Paused');
+}
+async function ttsStart(resume) {
+  if (!R.book || R.kind === 'cbz') return;
+  if (!TTS.supported()) return toast('Read aloud is not available on this device');
+  TTS.halt();
+  const my = ++TTS.seq; TTS.active = true; TTS.paused = false;
+  showPlayer('Reading aloud…');
+  try {
+    if (R.rendition) await ttsEpub(my, resume);
+    else if (R.pdf) await ttsPdf(my, resume);
+    if (my === TTS.seq) { ttsStop(); toast('Reached the end of the book'); }
+  } catch (e) { console.warn(e); if (my === TTS.seq) ttsStop(); }
+}
+async function ttsEpub(my, resume) {
+  let idx, bi = 0, ci = 0;
+  if (resume?.href != null) {
+    idx = resume.index; bi = resume.bi; ci = resume.ci;
+    if (!contentsFor(idx)) await R.rendition.display(resume.href);
+  } else {
+    const loc = R.rendition.currentLocation(); idx = loc.start.index;
+    const c = contentsFor(idx), blocks = blockElements(c.document);
+    // start at the first paragraph that is still (partly) on screen
+    bi = blocks.findIndex(el => { try { const r = c.document.createRange(); r.selectNodeContents(el); r.collapse(false); return cfiCmp(c.cfiFromRange(r), loc.start.cfi) > 0; } catch { return false; } });
+    if (bi < 0) bi = 0;
+  }
+  while (my === TTS.seq) {
+    const section = R.epub.spine.get(idx);
+    if (!section) return;
+    let c = contentsFor(idx);
+    if (!c) { await R.rendition.display(section.href); c = contentsFor(idx); if (!c) return; }
+    let blocks = blockElements(c.document);
+    for (; bi < blocks.length; bi++, ci = 0) {
+      if (my !== TTS.seq) return;
+      let el = blocks[bi];
+      if (!el.isConnected) { c = contentsFor(idx); if (!c) return; blocks = blockElements(c.document); el = blocks[bi]; if (!el) break; } // the page was re-laid out
+      const chunks = chunkText(el.textContent);
+      if (S.ttsFollow && chunks.length) {
+        try {
+          const r = c.document.createRange(); r.selectNodeContents(el);
+          const cfi = c.cfiFromRange(r), start = c.cfiFromNode(el), loc = R.rendition.currentLocation();
+          if (!loc?.start || cfiCmp(start, loc.start.cfi) < 0 || (loc.end && cfiCmp(start, loc.end.cfi) > 0)) await R.rendition.display(start);
+          setTtsMark(cfi);
+        } catch {}
+      }
+      for (; ci < chunks.length; ci++) {
+        if (my !== TTS.seq) return;
+        R.ttsPos = { href: section.href, index: idx, bi, ci };
+        $('#ttsLabel').textContent = chunks[ci];
+        await TTS.speak(chunks[ci]);
+      }
+    }
+    if (my !== TTS.seq) return;
+    const next = R.epub.spine.get(idx + 1);
+    if (!next) return;
+    idx = next.index; bi = 0; ci = 0;
+    setTtsMark(null);
+    await R.rendition.display(next.href);
+  }
+}
+async function ttsPdf(my, resume) {
+  let p = resume?.page ?? R.page, ci = resume?.ci ?? 0;
+  for (; p <= R.pdf.numPages; p++, ci = 0) {
+    if (my !== TTS.seq) return;
+    if (S.ttsFollow && (p < R.page || p > pdfLastVisible())) await pdfGo(p);
+    const chunks = chunkText(await pdfPageText(p));
+    for (; ci < chunks.length; ci++) {
+      if (my !== TTS.seq) return;
+      R.ttsPos = { page: p, ci };
+      $('#ttsLabel').textContent = chunks[ci];
+      await TTS.speak(chunks[ci]);
+    }
+  }
+}
+$('#ttsBtn').onclick = () => (TTS.active || TTS.paused) ? ttsStop() : ttsStart();
+$('#ttsStop').onclick = ttsStop;
+$('#ttsPlay').onclick = () => {
+  if (TTS.paused) { const pos = R.ttsPos; pos ? ttsStart(pos) : ttsStart(); }
+  else if (TTS.active) ttsPause();
+};
+$('#ttsRate').onchange = e => setSetting('ttsRate', +e.target.value);
+
+/* ======================================================================
+   10. PLAIN TEXT → EPUB
+   A .txt file is turned into a small EPUB in memory, so text files get
+   the same fonts, themes, search, highlights and read aloud as EPUBs.
+   ====================================================================== */
+function decodeText(buf) {
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+  catch { return new TextDecoder('windows-1252').decode(buf); }
+}
+const xmlEsc = s => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+async function txtToEpub(buf, title) {
+  const text = decodeText(buf).replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+  let paras = text.split(/\n[ \t]*\n+/);
+  // Blank lines between paragraphs: join hard-wrapped lines. Otherwise every line is a paragraph.
+  paras = paras.length >= 3 ? paras.map(p => p.replace(/[ \t]*\n[ \t]*/g, ' ')) : text.split('\n');
+  paras = paras.map(p => p.trim()).filter(Boolean);
+  const HEAD = /^(chapter|part|book|section|prologue|epilogue|introduction|preface|foreword|afterword|appendix|act|canto|letter|chapitre|kapitel|cap[ií]tulo|capitolo)\b.{0,70}$|^[IVXLC]{1,7}\.?$/i;
+  const heads = paras.filter(p => p.length <= 80 && HEAD.test(p)).length;
+  const useHeads = heads >= 2 && heads <= paras.length / 2;
+  const chapters = [];
+  let cur = { title: '', paras: [], size: 0 };
+  for (const p of paras) {
+    if (useHeads && p.length <= 80 && HEAD.test(p)) {
+      if (cur.paras.length) chapters.push(cur);
+      cur = { title: p, paras: [], size: 0, head: true };
+      continue;
+    }
+    if (cur.size > 40000 && !useHeads) { chapters.push(cur); cur = { title: '', paras: [], size: 0 }; }
+    cur.paras.push(p); cur.size += p.length;
+  }
+  if (cur.paras.length || cur.head || !chapters.length) chapters.push(cur);
+  // A short bit before the first chapter (usually the title and author) goes on top of chapter 1
+  if (chapters.length > 1 && !chapters[0].head && chapters[0].size < 500) chapters[1].intro = chapters.shift().paras;
+  chapters.forEach((c, i) => { if (!c.title) c.title = useHeads ? (i === 0 ? 'Beginning' : `Section ${i + 1}`) : (chapters.length > 1 ? `Part ${i + 1}` : title); });
+
+  const zip = new JSZip();
+  zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
+  zip.file('META-INF/container.xml', '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
+  const lang = (navigator.language || 'en').split('-')[0];
+  chapters.forEach((c, i) => zip.file(`OEBPS/c${i + 1}.xhtml`,
+    `<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml" xml:lang="${lang}"><head><title>${xmlEsc(c.title)}</title><style>body{margin:0 4%;}p{margin:0 0 .9em;text-indent:0}h2{margin:1.5em 0 1em;text-align:center}</style></head><body>` +
+    (c.intro || []).map(p => `<p style="text-align:center;font-size:1.3em;margin:1.5em 0">${xmlEsc(p)}</p>`).join('') +
+    (c.head || (chapters.length > 1 && !useHeads) ? `<h2>${xmlEsc(c.title)}</h2>` : `<h1 style="text-align:center;margin:1.2em 0">${xmlEsc(title)}</h1>`) +
+    c.paras.map(p => `<p>${xmlEsc(p)}</p>`).join('') + '</body></html>'));
+  zip.file('OEBPS/nav.xhtml', `<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><title>Contents</title></head><body><nav epub:type="toc"><ol>${chapters.map((c, i) => `<li><a href="c${i + 1}.xhtml">${xmlEsc(c.title)}</a></li>`).join('')}</ol></nav></body></html>`);
+  zip.file('OEBPS/content.opf', `<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">merible-txt-${hash(title)}</dc:identifier><dc:title>${xmlEsc(title)}</dc:title><dc:language>${lang}</dc:language><meta property="dcterms:modified">2026-01-01T00:00:00Z</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>${chapters.map((c, i) => `<item id="c${i + 1}" href="c${i + 1}.xhtml" media-type="application/xhtml+xml"/>`).join('')}</manifest><spine>${chapters.map((c, i) => `<itemref idref="c${i + 1}"/>`).join('')}</spine></package>`);
+  return zip.generateAsync({ type: 'arraybuffer' });
+}
+
 /* ---------- init ---------- */
 (async function init() {
-  applyTheme(); applyReaderClasses();
+  applyTheme(); applyReaderClasses(); syncRateSelect();
+  TTS.loadVoices();
   state.sort = store.get('sort', 'title'); $('#sort').value = state.sort;
   if (Native) {
     // App mode: offer a one-tap device search, and re-scan saved folders on launch

@@ -1,8 +1,8 @@
 {
   "name": "merible-reader",
   "productName": "Merible Reader",
-  "version": "1.0.0",
-  "description": "Merible Reader: finds EPUB and PDF books on your device and builds a library with covers.",
+  "version": "1.1.0",
+  "description": "Merible Reader: finds EPUB, PDF, comic (CBZ) and text books on your device and builds a library with covers.",
   "author": "Merible",
   "homepage": "https://merible.com",
   "license": "UNLICENSED",
@@ -16,6 +16,7 @@
     "android:open": "npx cap open android"
   },
   "dependencies": {
+    "@capacitor-community/text-to-speech": "^4.0.1",
     "@capacitor/android": "^6.2.0",
     "@capacitor/core": "^6.2.0",
     "@capacitor/filesystem": "^6.0.2"

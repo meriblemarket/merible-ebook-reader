@@ -3,7 +3,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
 const fs = require('fs/promises');
 
-const EXT = /\.(epub|pdf)$/i;
+const EXT = /\.(epub|pdf|cbz|txt)$/i;
 const SKIP_DIRS = /^(\.|node_modules$|\$RECYCLE\.BIN$|System Volume Information$|AppData$|Windows$|Program Files.*$|ProgramData$)/i;
 const allowedRoots = new Set(); // files may only be read from folders that were scanned
 

@@ -21,8 +21,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Smoke-test-screenshot
-          path: smoke-library.png
+          name: Smoke-test-screenshots
+          path: |
+            smoke-library.png
+            smoke-stats.png
 
   windows:
     runs-on: windows-latest
