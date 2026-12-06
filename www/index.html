@@ -1995,6 +1995,15 @@ function blockElements(doc) {
   const els = [...doc.body.querySelectorAll(BLOCKS)].filter(el => !el.querySelector(BLOCKS) && el.textContent.trim());
   return els.length ? els : [doc.body];
 }
+// A range from the first to the last character of an element, anchored in text nodes
+// (element-anchored ranges make CFIs that epub.js cannot turn back into a highlight)
+function textRange(doc, el) {
+  const tw = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP });
+  const first = tw.nextNode(); if (!first) return null;
+  let last = first; for (let n; (n = tw.nextNode());) last = n;
+  const r = doc.createRange(); r.setStart(first, 0); r.setEnd(last, last.textContent.length);
+  return r;
+}
 function contentsFor(index) { return R.rendition?.getContents().find(c => c.sectionIndex === index); }
 function setTtsMark(cfi) {
   if (R.ttsMark) { try { R.rendition.annotations.remove(R.ttsMark, 'highlight'); } catch {} R.ttsMark = null; }
@@ -2042,7 +2051,7 @@ async function ttsEpub(my, resume) {
     const loc = R.rendition.currentLocation(); idx = loc.start.index;
     const c = contentsFor(idx), blocks = blockElements(c.document);
     // start at the first paragraph that is still (partly) on screen
-    bi = blocks.findIndex(el => { try { const r = c.document.createRange(); r.selectNodeContents(el); r.collapse(false); return cfiCmp(c.cfiFromRange(r), loc.start.cfi) > 0; } catch { return false; } });
+    bi = blocks.findIndex(el => { try { const r = textRange(c.document, el); if (!r) return false; r.collapse(false); return cfiCmp(c.cfiFromRange(r), loc.start.cfi) > 0; } catch { return false; } });
     if (bi < 0) bi = 0;
   }
   while (my === TTS.seq) {
@@ -2058,8 +2067,8 @@ async function ttsEpub(my, resume) {
       const chunks = chunkText(el.textContent);
       if (S.ttsFollow && chunks.length) {
         try {
-          const r = c.document.createRange(); r.selectNodeContents(el);
-          const cfi = c.cfiFromRange(r), start = c.cfiFromNode(el), loc = R.rendition.currentLocation();
+          const r = textRange(c.document, el);
+          const cfi = r ? c.cfiFromRange(r) : null, start = c.cfiFromNode(el), loc = R.rendition.currentLocation();
           if (!loc?.start || cfiCmp(start, loc.start.cfi) < 0 || (loc.end && cfiCmp(start, loc.end.cfi) > 0)) await R.rendition.display(start);
           setTtsMark(cfi);
         } catch {}
