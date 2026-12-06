@@ -2068,7 +2068,9 @@ async function ttsEpub(my, resume) {
       if (S.ttsFollow && chunks.length) {
         try {
           const r = textRange(c.document, el);
-          const cfi = r ? c.cfiFromRange(r) : null, start = c.cfiFromNode(el), loc = R.rendition.currentLocation();
+          const cfi = r ? c.cfiFromRange(r) : null, loc = R.rendition.currentLocation();
+          let start; // point at the paragraph's first character (an element CFI makes epub.js log errors when paging)
+          if (r) { const r0 = r.cloneRange(); r0.collapse(true); start = c.cfiFromRange(r0); } else start = c.cfiFromNode(el);
           if (!loc?.start || cfiCmp(start, loc.start.cfi) < 0 || (loc.end && cfiCmp(start, loc.end.cfi) > 0)) await R.rendition.display(start);
           setTtsMark(cfi);
         } catch {}
