@@ -70,7 +70,13 @@ const ok = (cond, msg) => { console.log(`${cond ? '  ✓' : '  ✗'} ${msg}`); i
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
 const errors = [];
-page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+// Uncaught errors are reported with their stack; for the minified libraries, the code around the error is shown too
+const libSnippet = stack => (stack || '').split('\n').slice(1, 6).map(l => {
+  const m = l.match(/lib\/([\w.]+\.js):(\d+):(\d+)/);
+  if (!m) return l.trim();
+  try { const src = fs.readFileSync(path.join(root, 'lib', m[1]), 'utf8').split('\n')[+m[2] - 1]; return `${l.trim()}  ⟶  ${src.slice(Math.max(0, +m[3] - 120), +m[3] + 60)}`; } catch { return l.trim(); }
+}).join('\n      ');
+page.on('pageerror', e => errors.push('pageerror: ' + e.message + '\n      ' + libSnippet(e.stack)));
 page.on('console', m => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)/.test(m.text())) errors.push('console: ' + m.text()); });
 // Dictionary lookups are answered locally so the test never depends on the network
 await page.route('https://api.dictionaryapi.dev/**', route => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
